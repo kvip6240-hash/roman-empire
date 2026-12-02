@@ -11,6 +11,7 @@
 **Spec:** `docs/superpowers/specs/2026-12-02-ui-refresh-design.md`
 
 ## Global Constraints
+- **FINAL (owner-approved): design "D · Warm cards" — the spec's FINAL decision block is binding and OVERRIDES every visual line below (font → Montserrat; tokens/radii/shadows → the D values; icon tiles with corner circles ARE wanted on figure cards; a "Welcome back, <name>" greeting IS wanted on the dashboard; red sidebar marker → solid red active nav item). The non-visual lines (no backend/behaviour change, breakpoints, focus, print, safety, harness) still apply.** Reference mockup source: `C:/Users/admin/AppData/Local/Temp/claude/5acc6259bd938790/1b7a20de-70db-4d6a-a607-0b44293cfca2/scratchpad/dirs/project/Warm.dc.html`.
 - **WITHDRAWN — owner chose the Step 1 clean-white look (c7e47cd); ignore this line.** Direction C · Executive (chosen 2026-12-02) — the spec section "Chosen direction" is binding and overrides the font/token/radius/sidebar lines below where they differ** (ivory ground, burgundy `#8f1d2c` brand, deep burgundy `#3a0d14` sidebar, Newsreader serif titles + headline figures, Instrument Sans body, pill buttons, 12px white panels for tables/lists; dense Ledger-style tables).
 - No changes under `backend/`; no changes to API calls, routes, form field names, validation rules, money calculations or CSV/print output contents.
 - Font: IBM Plex Sans 400/500/600/700 (replaces Montserrat); `font-variant-numeric: tabular-nums` on all money/number cells and figures.

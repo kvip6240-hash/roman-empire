@@ -15,7 +15,17 @@ The owner feels the app "looks AI-made". The cause is the stock admin-template p
 - **B. Restyle + rework the main screens – chosen by the owner.**
 - Ready-made design kit – rejected (generic look).
 
-> **Final decision (2026-12-02): the owner chose the Step 1 "clean white" look (commit c7e47cd) — the original "Design" section below. The "Chosen direction" and "Owner's colour pattern" sections are WITHDRAWN and kept only as history.**
+> **FINAL decision (2026-12-02, approved by owner): design "D · Warm cards"** — the mockup https://claude.ai/artifact/GA3gexenf52iSc1tD5r7EL#artboard-Warm (source: scratchpad `dirs/project/Warm.dc.html`), matching the owner's reference screenshot. It overrides every other section below:
+> - Ground warm beige `#f4f0eb`; white surfaces with 1px `#ece6df` border, 16px radius (12px for buttons/inputs/icon squares), soft shadow `0 1px 2px rgba(60,40,20,.04), 0 4px 14px rgba(60,40,20,.05)`; hairlines inside cards `#f1ece6`.
+> - Ink `#2a1a12`; secondary `#4a3b33`; labels `#6b5d55`; muted `#7a6e66`.
+> - Font Montserrat: page title 800 ~32px (dashboard "Welcome back, <name>" + "<company> · <month>" subtitle), section titles 700 18px, card labels 600 15px, figure values 800 28px, body 14px.
+> - Brand red `#b8132b` (hover `#8f0f22`) for primary buttons, active nav item (solid red with white text), links, money owed/losses; profit green `#1f7a3f`.
+> - Sidebar white with right border; logo mark in a rose-tint rounded square.
+> - Figure cards: 52px rounded-12 tint square + strong icon, label/value/sub beside it, ~130px tint circle (opacity .75) bleeding off top-right (card `overflow:hidden`). Tints: blue `#e6eefc`/`#3b6fd8`, orange `#fde9de`/`#e0703a`, green `#e3f3e8`/`#2f8a4e`, amber `#fbf0da`/`#c58a1d`, rose `#fae4e6`/`#b4233a`. Dashboard: Income blue, Expenses orange, Profit green, Unpaid trips amber, Commission rose, Fleet blue; other pages reuse in that order.
+> - Status: soft filled rounded-8 chips (Pending `#fbf0da`/`#8a5a0c`, Paid `#e3f3e8`/`#1f6b38`, other tones from the tint set).
+> - Tables and lists live in white cards; data-heavy tables (Trips) stay compact and non-wrapping.
+> - Charts: income `#24649e`, expenses `#b91c1c`.
+> Earlier sections (Step 1 clean white, Chosen direction C, colour pattern revisions) are history only.
 
 ## Chosen direction (2026-12-02, after research + 3 mockups) — WITHDRAWN
 Owner asked for "premium and professional" and to pick the best of three mockups (canvas https://claude.ai/artifact/GA3gexenf52iSc1tD5r7EL: A Ledger, B Command, C Executive). Chosen: **C · Executive** for identity, with **A's dense tables** for data-heavy screens. This overrides the type/colour/shape/menu lines below where they differ:
