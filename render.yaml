@@ -1,0 +1,21 @@
+# Render Blueprint – one web service runs the API and serves the built React app.
+services:
+  - type: web
+    name: roman-empire
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install --prefix backend && npm install --include=dev --prefix frontend && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: MONGODB_URI
+        sync: false # paste your MongoDB Atlas connection string in the Render dashboard

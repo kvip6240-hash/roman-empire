@@ -105,3 +105,13 @@ Dates are `YYYY-MM-DD` strings. List routes accept `?from=&to=` where it makes s
 | `GET /api/data/backup` | Download everything as JSON |
 | `POST /api/data/restore` | Replace all data with a backup (validated before anything is deleted) |
 | `DELETE /api/data` | Body `{ "confirm": "DELETE" }` – delete all business data |
+
+## Deploy to Render (free plan)
+
+1. Create a free MongoDB Atlas cluster, add a database user, allow access from `0.0.0.0/0`, and copy the connection string (`mongodb+srv://…/roman_empire`).
+2. Push this repository to GitHub (private is fine).
+3. In Render choose **New → Blueprint**, pick the repository — `render.yaml` creates the `roman-empire` web service.
+4. When asked, paste the Atlas string into `MONGODB_URI`. `JWT_SECRET` is generated automatically.
+5. Open the `https://roman-empire.onrender.com` link, create the owner account, then (optionally) restore a backup from Settings.
+
+The free plan sleeps after ~15 minutes idle; the first visit after that takes 30–50 seconds.

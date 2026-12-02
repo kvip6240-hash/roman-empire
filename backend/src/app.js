@@ -17,6 +17,8 @@ import { settings, meta, reports, data } from './routes/misc.js';
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
+  // Behind a hosting proxy (Render, etc.) trust the first hop so rate limits see the real client IP.
+  if (process.env.TRUST_PROXY || env.nodeEnv === 'production') app.set('trust proxy', Number(process.env.TRUST_PROXY) || 1);
   app.use(helmet({ contentSecurityPolicy: false }));
   app.use(cors({ origin: env.corsOrigins, credentials: false }));
   app.use(express.json({ limit: '20mb' }));
