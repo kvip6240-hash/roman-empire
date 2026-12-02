@@ -35,6 +35,11 @@ The owner supplied a reference (warm dashboard with "Active members / Check-ins 
 - Page title bold sans (Montserrat 800, ~30px) like the reference, subtitle muted; Newsreader is no longer used. Body font Montserrat 400–600 (as the reference) — Instrument Sans dropped.
 - Kept from direction C: burgundy `#8f1d2c` primary buttons/links/money owed, deep burgundy `#3a0d14` sidebar, pill buttons, outlined status pills, compact Ledger-style data tables inside white cards, chart colours `#24649e` / `#b91c1c`.
 
+### Revision 2 of the colour pattern (second reference screenshot — overrides the values above)
+- Page ground olive-cream `#f3f2eb`; card border `#e9e7dd`; shadow tinted `rgba(50,45,20,…)`.
+- Ink dark olive-brown `#2b2810`; muted `#76715f`; label text `#6b6650`.
+- Tint set and order: gold `#fcf3d6`/`#c9971c` (first card), blue `#e6eefc`/`#3b6fd8`, amber-orange `#fbecd8`/`#c7781f`, green `#e4f1e6`/`#2f8a4e`, rose `#fae4e6`/`#b4233a`. Mapping: Income blue, Expenses amber-orange, Profit green, Unpaid trips gold, Commission rose; other pages reuse in the order gold, blue, amber-orange, green, rose.
+
 ## Design (original calls; superseded where the chosen direction differs)
 **Type:** IBM Plex Sans (replaces Montserrat) – businesslike, very readable; tabular numbers everywhere money appears. Sizes: 13px tables, 14px body, 20px page titles, 28px headline figures. Sentence-case labels, no letter-spaced caps.
 
