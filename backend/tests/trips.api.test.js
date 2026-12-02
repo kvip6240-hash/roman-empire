@@ -115,8 +115,12 @@ test('care of summary, payouts and balance', async () => {
 });
 
 test('delete guards', async () => {
-  assert.equal((await api.del(`/api/drivers/${driver.id}`)).status, 409);
-  assert.equal((await api.del(`/api/vehicles/${vehicle.id}`)).status, 409);
+  const d = await api.del(`/api/drivers/${driver.id}`);
+  assert.equal(d.status, 409);
+  assert.equal(d.body.error, 'This driver has 2 trips - set it Inactive instead');
+  const v = await api.del(`/api/vehicles/${vehicle.id}`);
+  assert.equal(v.status, 409);
+  assert.equal(v.body.error, 'This vehicle has 2 trips - set it Inactive instead');
   assert.equal((await api.del(`/api/careofs/${careOf.id}`)).status, 409);
 });
 

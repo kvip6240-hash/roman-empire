@@ -21,7 +21,7 @@ const clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !=
 
 async function guardTrips(field, label, doc) {
   const n = await Trip.countDocuments({ [field]: doc._id });
-  if (n) throw new HttpError(409, `This ${label} has ${n} trip${n === 1 ? '' : 's'} – set it Inactive instead`);
+  if (n) throw new HttpError(409, `This ${label} has ${n} trip${n === 1 ? '' : 's'} - set it Inactive instead`);
 }
 
 /* ---------------- vehicles ---------------- */
