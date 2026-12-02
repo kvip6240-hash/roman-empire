@@ -27,6 +27,14 @@ Owner asked for "premium and professional" and to pick the best of three mockups
 - Charts: income `#24649e`, expenses `#b91c1c` (validated).
 - Trips sheet, reports and other wide tables: compact Ledger-style rows (13px, ~36px rows, no wrapping, tabular numbers) inside a white panel.
 
+## Owner's colour pattern (2026-12-02, from a reference screenshot — overrides the above where they differ)
+The owner supplied a reference (warm dashboard with "Active members / Check-ins today / Expiring in 7 days" cards) and asked for that colour pattern:
+- Page ground warm beige `#f4f0eb`; cards white, 1px `#ece6df` border, 16px radius, soft shadow `0 1px 2px rgba(60,40,20,.04), 0 4px 14px rgba(60,40,20,.05)`.
+- Ink dark brown `#2a1a12`; muted `#7a6e66`.
+- Figure cards (dashboard + every page's stat row): 48px rounded-12px icon square in a pastel tint with the icon in the matching strong colour, label (15px, 600, muted-brown) and big value (28px, 800) to its right, optional sub line below; a soft decorative circle (~120px, same tint, ~70% opacity) bleeding off the card's top-right corner. Tints: blue `#e6eefc`/`#3b6fd8`, orange `#fde9de`/`#e0703a`, amber `#fbf0da`/`#c58a1d`, green `#e3f3e8`/`#2f8a4e`, rose `#fae4e6`/`#b4233a`. Mapping: Income blue, Expenses orange, Profit green, Unpaid/pending amber, Commission rose; other pages reuse the set in that order.
+- Page title bold sans (Montserrat 800, ~30px) like the reference, subtitle muted; Newsreader is no longer used. Body font Montserrat 400–600 (as the reference) — Instrument Sans dropped.
+- Kept from direction C: burgundy `#8f1d2c` primary buttons/links/money owed, deep burgundy `#3a0d14` sidebar, pill buttons, outlined status pills, compact Ledger-style data tables inside white cards, chart colours `#24649e` / `#b91c1c`.
+
 ## Design (original calls; superseded where the chosen direction differs)
 **Type:** IBM Plex Sans (replaces Montserrat) – businesslike, very readable; tabular numbers everywhere money appears. Sizes: 13px tables, 14px body, 20px page titles, 28px headline figures. Sentence-case labels, no letter-spaced caps.
 
