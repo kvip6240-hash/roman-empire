@@ -15,7 +15,9 @@ The owner feels the app "looks AI-made". The cause is the stock admin-template p
 - **B. Restyle + rework the main screens – chosen by the owner.**
 - Ready-made design kit – rejected (generic look).
 
-## Chosen direction (2026-12-02, after research + 3 mockups)
+> **Final decision (2026-12-02): the owner chose the Step 1 "clean white" look (commit c7e47cd) — the original "Design" section below. The "Chosen direction" and "Owner's colour pattern" sections are WITHDRAWN and kept only as history.**
+
+## Chosen direction (2026-12-02, after research + 3 mockups) — WITHDRAWN
 Owner asked for "premium and professional" and to pick the best of three mockups (canvas https://claude.ai/artifact/GA3gexenf52iSc1tD5r7EL: A Ledger, B Command, C Executive). Chosen: **C · Executive** for identity, with **A's dense tables** for data-heavy screens. This overrides the type/colour/shape/menu lines below where they differ:
 - Ground ivory `#faf8f4`; content panels white `#ffffff` with `#ebe4de` 1px border and 12px radius (used sparingly: tables/lists, not every number); hairlines `#ebe4de` / `#f1ebe6`.
 - Ink `#241a1b`, muted `#6f6264`, secondary text `#4b3f41`.
