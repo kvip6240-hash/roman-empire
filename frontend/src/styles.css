@@ -222,10 +222,6 @@ code { font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace; font-si
   box-shadow: var(--shadow);
   padding: 24px 22px 22px;
 }
-.figure::before {
-  content: ''; position: absolute; width: 130px; height: 130px; border-radius: 50%;
-  right: -44px; top: -44px; background: var(--tint); opacity: .75; pointer-events: none;
-}
 .figure .fig-ic {
   position: relative; flex: none; width: 52px; height: 52px; border-radius: var(--radius);
   display: grid; place-items: center; background: var(--tint); color: var(--strong);
@@ -499,7 +495,6 @@ input::placeholder, textarea::placeholder { color: var(--faint); }
   .card-head h3 { font-size: 16px; }
   .figures { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 20px; }
   .figure { padding: 16px 18px; gap: 14px; border-radius: 14px; align-items: center; }
-  .figure::before { width: 110px; height: 110px; right: -40px; top: -40px; }
   .figure .fig-ic { width: 44px; height: 44px; }
   .figure .fig-ic svg { width: 21px; height: 21px; }
   .figure label { font-size: 14px; }
@@ -539,7 +534,7 @@ input::placeholder, textarea::placeholder { color: var(--faint); }
   .content { padding: 0; max-width: none; }
   .card, .figure { box-shadow: none; border: 0; padding: 0; border-radius: 0; }
   .card { break-inside: avoid; margin-bottom: 24px; }
-  .figure::before, .figure .fig-ic { display: none; }
+  .figure .fig-ic { display: none; }
   .table-wrap, .sheet { overflow: visible; max-height: none; margin: 0; }
   th { position: static; }
   tbody tr:hover td { background: none; }

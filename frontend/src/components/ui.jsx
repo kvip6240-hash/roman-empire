@@ -26,7 +26,7 @@ const TONES = { blue: 'blue', orange: 'orange', green: 'green', amber: 'amber', 
 const VALUE_TONES = { neg: ['v-neg', 'rose'], pos: ['v-pos', 'green'], warn: ['v-warn', 'amber'] };
 
 /**
- * A figure card: tinted icon square, label, value and optional sub line, with a soft tint circle in the corner.
+ * A figure card: tinted icon square, label, value and optional sub line.
  * `tone`: blue | orange | green | amber | rose (legacy 'red' → rose). With no tone the card takes its
  * colour from its position in the row (blue, orange, green, amber, rose).
  * 'neg' / 'pos' / 'warn' also colour the value (red / green / amber).
