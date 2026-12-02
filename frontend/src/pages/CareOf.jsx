@@ -7,7 +7,8 @@ import { money, fmtDate } from '../lib/format.js';
 import { periodText } from '../lib/period.js';
 import PeriodBar from '../components/PeriodBar.jsx';
 import { PageHead, Button, Tile, PL, Card, Table, Badge, RowActions, Loading, ErrorBox, Avatar } from '../components/ui.jsx';
-import { PaidBadge, useTripActions, dayName } from './Trips.jsx';
+import { dayName } from '../lib/trips.js';
+import { PaidBadge, useTripActions } from '../components/TripBits.jsx';
 
 const terms = (c) => (c.commissionType === 'fixed' ? `${money(c.commissionValue)} per trip` : `${c.commissionValue}% of amount`);
 

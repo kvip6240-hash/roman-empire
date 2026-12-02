@@ -8,7 +8,8 @@ import { periodText } from '../lib/period.js';
 import PeriodBar from '../components/PeriodBar.jsx';
 import { PageHead, Button, Tile, PL, Card, Table, StatusBadge, RowActions, Loading, ErrorBox, SearchBox, Avatar, LicenceBadge } from '../components/ui.jsx';
 import { IncomeTable, useLookups } from '../components/EntryTables.jsx';
-import { PaidBadge, useTripActions, monthRange, sum, net, dayName } from './Trips.jsx';
+import { monthRange, sum, net, dayName } from '../lib/trips.js';
+import { PaidBadge, useTripActions } from '../components/TripBits.jsx';
 
 function confirmDelete(confirm, d, after) {
   confirm({

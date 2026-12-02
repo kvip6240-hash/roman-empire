@@ -3,44 +3,10 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp, useApi } from '../context/AppContext.jsx';
 import { useForms } from '../forms.js';
-import { del, post } from '../lib/api.js';
-import { money, fmtDate, parse, today, toCsv, downloadFile, plural } from '../lib/format.js';
+import { money, fmtDate, today, toCsv, downloadFile, plural } from '../lib/format.js';
+import { dayName, monthRange, sum, net } from '../lib/trips.js';
+import { PaidBadge, useTripActions } from '../components/TripBits.jsx';
 import { PageHead, Button, Tile, PL, Card, Table, Badge, RowActions, Loading, ErrorBox, SearchBox, Select } from '../components/ui.jsx';
-
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-export const dayName = (d) => (d ? DAYS[parse(d).getDay()] : '');
-export const monthRange = (mk) => {
-  const [y, m] = mk.split('-').map(Number);
-  const last = new Date(y, m, 0).getDate();
-  return { from: `${mk}-01`, to: `${mk}-${String(last).padStart(2, '0')}` };
-};
-export const sum = (list, k) => list.reduce((a, x) => a + (Number(x[k]) || 0), 0);
-export const net = (x) => (Number(x.amount) || 0) - (Number(x.expense) || 0);
-
-export function PaidBadge({ trip, onToggle }) {
-  const paid = trip.paymentStatus === 'Paid';
-  return (
-    <button type="button" className="badge-btn" title={paid ? 'Click to mark as pending' : 'Click to mark as paid'} onClick={() => onToggle(trip)}>
-      <Badge tone={paid ? 'green' : 'amber'}>{trip.paymentStatus}</Badge>
-    </button>
-  );
-}
-
-export function useTripActions() {
-  const { confirm, notify, refresh } = useApp();
-  const toggle = async (t) => {
-    try {
-      await post(`/trips/${t.id}/paid`, { paid: t.paymentStatus !== 'Paid', date: today() });
-      refresh();
-    } catch (e) { notify(e.message); }
-  };
-  const remove = (t) => confirm({
-    title: 'Delete trip', success: 'Trip deleted',
-    message: <>Delete <b>{t.tripNo}</b>{t.guestName ? <> for {t.guestName}</> : null} on {fmtDate(t.date)}?</>,
-    onYes: () => del(`/trips/${t.id}`),
-  });
-  return { toggle, remove };
-}
 
 export default function TripsPage() {
   const { meta } = useApp();

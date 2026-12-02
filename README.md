@@ -62,7 +62,7 @@ and add that site's URL to `CORS_ORIGIN`.
 
 ## Trips & Care Of
 
-- A **trip** is one job: date, driver, vehicle, guest, trip type (Full Day, Hourly, Transfer, Point to Point), the amount billed,
+- A **trip** is one job: date, driver, vehicle, guest, trip type (Full Day, Half Day, Hourly, Transfer, Point to Point), the amount billed,
   any trip expense, and whether you have been **paid** yet. The amount is suggested from the **rate card** in Settings,
   but you can type your own.
 - A **Care Of** is the person or hotel a job came through. Each has commission terms (a percentage or a fixed amount per trip).
@@ -100,8 +100,7 @@ Dates are `YYYY-MM-DD` strings. List routes accept `?from=&to=` where it makes s
 | `POST /api/trips/:id/paid` | `{ paid, date? }` – mark a trip Paid (with a date) or back to Pending |
 | `GET / POST /api/careofs`, `GET / PUT / DELETE /api/careofs/:id`, `GET /api/careofs/:id/summary` | Care Of people with commission terms; summary shows trips, commission, payouts and balance |
 | `GET / POST /api/careof-payouts`, `GET / PUT / DELETE /api/careof-payouts/:id` | Commission paid out to a Care Of (filters `from, to, careOfId`) |
-| `GET / PUT /api/settings` (`rates`) | The rate card: default price per trip type and per extra hour, used to suggest trip amounts |
-| `GET / PUT /api/settings` | Business name, tagline, currency, trip rate card (`rates`) |
+| `GET / PUT /api/settings` | Business name, tagline, currency, and `rates` (the rate card: default price per trip type and per extra hour, used to suggest trip amounts) |
 | `GET /api/meta` | Dropdown lists (vehicle types, expense categories, …) |
 | `GET /api/data/backup` | Download everything as JSON |
 | `POST /api/data/restore` | Replace all data with a backup (validated before anything is deleted) |
