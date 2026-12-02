@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { makeSchema, dateField, refField, text, money, enumOf } from './base.js';
-import { VEHICLE_TYPES, VEHICLE_STATUS, DRIVER_STATUS, EXPENSE_CATEGORIES, INCOME_TYPES, PAY_METHODS, PAID_BY } from './constants.js';
+import { VEHICLE_TYPES, VEHICLE_STATUS, DRIVER_STATUS, EXPENSE_CATEGORIES, INCOME_TYPES, PAY_METHODS, PAID_BY, TRIP_TYPES, PAYMENT_STATUS, COMMISSION_TYPES } from './constants.js';
 
 /* ---------- User (owner login) ---------- */
 export const User = mongoose.model('User', makeSchema({
@@ -11,12 +11,21 @@ export const User = mongoose.model('User', makeSchema({
 }, {}, ['passwordHash']));
 
 /* ---------- Settings (single document) ---------- */
-export const DEFAULT_SETTINGS = { company: 'Roman Empire', tagline: 'Fleet · Rentals', currency: '₹' };
+export const DEFAULT_SETTINGS = { company: 'Roman Empire', tagline: 'Fleet · Rentals', currency: 'AED' };
+const rate = (label) => ({ type: Number, default: 0, min: [0, `${label} cannot be negative`] });
 export const Settings = mongoose.model('Settings', makeSchema({
   key: { type: String, default: 'main', unique: true },
   company: text(80, true, 'Business name'),
   tagline: text(80, false, 'Tagline'),
   currency: text(4, false, 'Currency'),
+  rates: {
+    fullDay: rate('Full day rate'),
+    halfDay: rate('Half day rate'),
+    hourly: rate('Hourly rate'),
+    transfer: rate('Transfer rate'),
+    pointToPoint: rate('Point to point rate'),
+    extraHour: rate('Extra hour rate'),
+  },
 }, {}, ['key']));
 
 /* ---------- Partner ---------- */
@@ -97,3 +106,55 @@ const payoutSchema = makeSchema({
 });
 payoutSchema.index({ partnerId: 1, date: -1 });
 export const Payout = mongoose.model('Payout', payoutSchema);
+
+/* ---------- Care Of (people a job came through; earn commission) ---------- */
+const careOfSchema = makeSchema({
+  name: text(100, true, 'Name'),
+  phone: text(30, false, 'Phone'),
+  notes: text(2000, false, 'Notes'),
+  commissionType: enumOf(COMMISSION_TYPES, 'percent', 'Commission type'),
+  commissionValue: { type: Number, default: 0, min: [0, 'Commission cannot be negative'], max: [1e12, 'Commission is too large'] },
+});
+careOfSchema.path('commissionValue').validate({
+  validator(v) { return this.commissionType !== 'percent' || v <= 100; },
+  message: 'Commission percent must be 0–100',
+});
+export const CareOf = mongoose.model('CareOf', careOfSchema, 'careof');
+
+/* ---------- Care Of payout (commission paid out) ---------- */
+const careOfPayoutSchema = makeSchema({
+  careOfId: refField('CareOf', true, 'Care Of'),
+  date: dateField(true, 'Date'),
+  amount: money('Amount'),
+  method: enumOf(PAY_METHODS, 'Cash', 'Method'),
+  note: text(1000, false, 'Note'),
+});
+careOfPayoutSchema.index({ careOfId: 1, date: -1 });
+export const CareOfPayout = mongoose.model('CareOfPayout', careOfPayoutSchema);
+
+/* ---------- Trip ---------- */
+const hoursField = (def, label) => ({ type: Number, default: def, min: [0, `${label} cannot be negative`], max: [1000, `${label} is too large`] });
+const tripSchema = makeSchema({
+  tripNo: { type: String, trim: true, unique: true, sparse: true },
+  date: dateField(true, 'Date'),
+  driverId: refField('Driver', true, 'Driver'),
+  vehicleId: refField('Vehicle', true, 'Vehicle'),
+  guestName: text(120, false, 'Guest name'),
+  pickup: text(200, false, 'Pickup'),
+  dropoff: text(200, false, 'Drop-off'),
+  tripType: enumOf(TRIP_TYPES, 'Full Day', 'Trip type'),
+  hours: hoursField(null, 'Hours'),
+  extraHours: hoursField(0, 'Extra hours'),
+  amount: { type: Number, required: [true, 'Amount is required'], min: [0, 'Amount cannot be negative'], max: [1e12, 'Amount is too large'] },
+  expense: { type: Number, default: 0, min: [0, 'Expense cannot be negative'], max: [1e12, 'Expense is too large'] },
+  expenseDetails: text(500, false, 'Expense details'),
+  careOfId: refField('CareOf', false, 'Care Of'),
+  commission: { type: Number, default: 0, min: [0, 'Commission cannot be negative'], max: [1e12, 'Commission is too large'] },
+  paymentStatus: enumOf(PAYMENT_STATUS, 'Pending', 'Payment status'),
+  paidDate: dateField(false, 'Paid date'),
+  notes: text(2000, false, 'Notes'),
+});
+tripSchema.index({ date: -1 });
+tripSchema.index({ driverId: 1, date: -1 });
+tripSchema.index({ careOfId: 1 });
+export const Trip = mongoose.model('Trip', tripSchema);

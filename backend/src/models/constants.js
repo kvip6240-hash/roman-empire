@@ -5,3 +5,6 @@ export const EXPENSE_CATEGORIES = ['Fuel', 'Service', 'Repair', 'Spare Parts', '
 export const INCOME_TYPES = ['Rent', 'Trip', 'Delivery', 'Other'];
 export const PAY_METHODS = ['Cash', 'Bank Transfer', 'UPI', 'Cheque'];
 export const PAID_BY = ['Company', 'Partner'];
+export const TRIP_TYPES = ['Full Day', 'Half Day', 'Hourly', 'Transfer', 'Point to Point'];
+export const PAYMENT_STATUS = ['Pending', 'Paid'];
+export const COMMISSION_TYPES = ['percent', 'fixed'];
