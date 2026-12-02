@@ -114,6 +114,55 @@ test('care of summary, payouts and balance', async () => {
   assert.equal((await api.get(`/api/careof-payouts?careOfId=${careOf.id}`)).body.length, 1);
 });
 
+test('finance: profit, driverSummary, careOf report and dashboard count trips', async () => {
+  // trip1 = Transfer 1060 (commission 106, Paid), trip2 = Full Day 1100 (commission 50, Pending)
+  assert.equal((await api.put(`/api/trips/${trip1.id}`, { expense: 60, expenseDetails: 'Fuel' })).status, 200);
+  const q = 'from=2026-03-01&to=2026-03-31';
+
+  const profit = (await api.get(`/api/reports/profit?${q}`)).body;
+  assert.equal(profit.income, 2160);
+  assert.equal(profit.expense, 216); // 60 trip expense + 156 commission
+  assert.equal(profit.profit, 1944);
+  const row = profit.rows.find((r) => r.vehicleId === vehicle.id);
+  assert.equal(row.tripCount, 2);
+  assert.equal(row.tripIncome, 2160);
+  assert.equal(row.tripExpense, 60);
+  assert.equal(row.commission, 156);
+  assert.ok(profit.monthly.some((m) => m.month === '2026-03' && m.income === 2160 && m.expense === 216));
+
+  const ds = (await api.get(`/api/reports/driverSummary?${q}`)).body;
+  assert.deepEqual(ds.cols.map((c) => c.label), ['Driver', 'Trips', 'Full Day', 'Half Day', 'Hourly', 'Transfer', 'Point to Point', 'Expense', 'Total', 'Net']);
+  assert.deepEqual(ds.rows.find((r) => r[0] === 'Ali'), ['Ali', 2, 1100, 0, 0, 1060, 0, 60, 2160, 2100]);
+  assert.deepEqual(ds.total, ['Total', 2, 1100, 0, 0, 1060, 0, 60, 2160, 2100]);
+
+  const co = (await api.get(`/api/reports/careOf?${q}`)).body;
+  assert.deepEqual(co.cols.map((c) => c.label), ['Care Of', 'Trips', 'Amount', 'Commission', 'Paid', 'Balance']);
+  assert.deepEqual(co.rows[0], ['Hotel X', 2, 2160, 156, 100, 56]);
+  // agrees with the Care Of API
+  const s = (await api.get(`/api/careofs/${careOf.id}/summary?${q}`)).body;
+  assert.equal(s.period.commission, co.rows[0][3]);
+  assert.equal(s.allTime.balance, co.rows[0][5]);
+
+  const cats = (await api.get(`/api/reports/categories?${q}`)).body;
+  assert.equal(cats.rows.find((r) => r[0] === 'Trip expense')[1], 1);
+  assert.equal(cats.rows.find((r) => r[0] === 'Care Of commission')[1], 2);
+  assert.equal(cats.total.at(-2), 216);
+
+  const dash = (await api.get('/api/reports/dashboard?today=2026-03-20')).body;
+  assert.equal(dash.unpaid, 1100);
+  assert.equal(dash.commissionDue, 56);
+  assert.equal(dash.month.tripCount, 2);
+  assert.equal(dash.month.income, 2160);
+  assert.ok(dash.alerts.some((a) => a.kind === 'unpaid-trips' && a.amount === 1100));
+
+  const dstats = (await api.get(`/api/drivers/${driver.id}/summary?${q}`)).body.stats;
+  assert.equal(dstats.trips, 2);
+  assert.equal(dstats.tripAmount, 2160);
+  assert.equal(dstats.tripExpense, 60);
+  assert.equal(dstats.tripNet, 2100);
+  assert.equal(dstats.unpaid, 1100);
+});
+
 test('delete guards', async () => {
   const d = await api.del(`/api/drivers/${driver.id}`);
   assert.equal(d.status, 409);
@@ -137,4 +186,25 @@ test('backup includes trips and restore round-trips; old backups still restore',
   assert.equal((await api.post('/api/data/restore', old)).status, 200);
   assert.equal((await api.get('/api/trips')).body.length, 0);
   assert.equal((await api.get('/api/drivers')).body.length, 1);
+});
+
+test('normalisation: type change clears hours; commission needs a Care Of', async () => {
+  const d = (await api.post('/api/drivers', { name: 'Bo', phone: '2' })).body;
+  const v = (await api.post('/api/vehicles', { name: 'Van1', plate: 'B2', type: 'Van' })).body;
+  const c = (await api.post('/api/careofs', { name: 'Agent', commissionType: 'fixed', commissionValue: 20 })).body;
+  const h = await api.post('/api/trips', { date: '2026-04-01', driverId: d.id, vehicleId: v.id, tripType: 'Hourly', hours: 3 });
+  assert.equal(h.status, 201, JSON.stringify(h.body));
+  assert.equal(h.body.hours, 3);
+  const f = await api.put(`/api/trips/${h.body.id}`, { tripType: 'Full Day' });
+  assert.equal(f.body.hours, null);
+
+  const nc = await api.post('/api/trips', { date: '2026-04-02', driverId: d.id, vehicleId: v.id, tripType: 'Full Day', amount: 500, commission: 50 });
+  assert.equal(nc.status, 201);
+  assert.equal(nc.body.commission, 0);
+
+  const wc = await api.post('/api/trips', { date: '2026-04-03', driverId: d.id, vehicleId: v.id, tripType: 'Full Day', amount: 500, careOfId: c.id });
+  assert.equal(wc.body.commission, 20);
+  const cl = await api.put(`/api/trips/${wc.body.id}`, { careOfId: null });
+  assert.equal(cl.status, 200);
+  assert.equal(cl.body.commission, 0);
 });

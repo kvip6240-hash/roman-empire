@@ -5,7 +5,8 @@
  * That keeps the maths in one readable place. For a small/medium fleet this is fast; if the data
  * ever grows to hundreds of thousands of entries, these can be swapped for MongoDB aggregations.
  */
-import { Vehicle, Driver, Partner, Income, Expense, Payout } from '../models/index.js';
+import { Vehicle, Driver, Partner, Income, Expense, Payout, Trip, CareOf, CareOfPayout } from '../models/index.js';
+import { TRIP_TYPES } from '../models/constants.js';
 import { inRange, monthKey, lastMonths, monthsBetween, today as todayFn, monthStart, monthEnd, parse, daysBetween } from '../utils/dates.js';
 
 const idOf = (v) => (v ? String(v) : '');
@@ -18,28 +19,33 @@ function normalise(doc) {
   delete out._id;
   delete out.__v;
   delete out.plateKey;
-  for (const k of ['vehicleId', 'driverId', 'partnerId']) if (k in out) out[k] = idOf(out[k]);
+  for (const k of ['vehicleId', 'driverId', 'partnerId', 'careOfId']) if (k in out) out[k] = idOf(out[k]);
   return out;
 }
 
 /** Load everything needed for calculations (lean, ids as strings). */
 export async function snapshot() {
-  const [vehicles, drivers, partners, income, expenses, payouts] = await Promise.all([
+  const [vehicles, drivers, partners, income, expenses, payouts, trips, careofs, careofPayouts] = await Promise.all([
     Vehicle.find().sort({ createdAt: 1 }).lean(),
     Driver.find().sort({ name: 1 }).lean(),
     Partner.find().sort({ name: 1 }).lean(),
     Income.find().sort({ date: -1, createdAt: -1 }).lean(),
     Expense.find().sort({ date: -1, createdAt: -1 }).lean(),
     Payout.find().sort({ date: -1, createdAt: -1 }).lean(),
+    Trip.find().sort({ date: -1, createdAt: -1 }).lean(),
+    CareOf.find().sort({ name: 1 }).lean(),
+    CareOfPayout.find().sort({ date: -1, createdAt: -1 }).lean(),
   ]);
   const db = {
     vehicles: vehicles.map(normalise), drivers: drivers.map(normalise), partners: partners.map(normalise),
     income: income.map(normalise), expenses: expenses.map(normalise), payouts: payouts.map(normalise),
+    trips: trips.map(normalise), careofs: careofs.map(normalise), careofPayouts: careofPayouts.map(normalise),
   };
   db.byId = {
     vehicles: new Map(db.vehicles.map((x) => [x.id, x])),
     drivers: new Map(db.drivers.map((x) => [x.id, x])),
     partners: new Map(db.partners.map((x) => [x.id, x])),
+    careofs: new Map(db.careofs.map((x) => [x.id, x])),
   };
   return db;
 }
@@ -56,11 +62,27 @@ export function partnerShareOf(db, v) {
 export const incomeIn = (db, p, f) => db.income.filter((x) => inRange(x.date, p) && (!f || f(x)));
 export const expensesIn = (db, p, f) => db.expenses.filter((x) => inRange(x.date, p) && (!f || f(x)));
 
-/** Profit / loss for one vehicle in a period, with the owner / partner split. */
+export const tripsIn = (db, p, f) => db.trips.filter((x) => inRange(x.date, p) && (!f || f(x)));
+
+/** Trip expense and Care Of commission as expense-like entries (for category breakdowns). */
+function tripCostItems(list) {
+  const out = [];
+  list.forEach((t) => {
+    if (num(t.expense) > 0) out.push({ category: 'Trip expense', amount: t.expense, vehicleId: t.vehicleId });
+    if (num(t.commission) > 0) out.push({ category: 'Care Of commission', amount: t.commission, vehicleId: t.vehicleId });
+  });
+  return out;
+}
+
+/** Profit / loss for one vehicle in a period, with the owner / partner split (applied after trip costs). */
 export function vehiclePL(db, v, p) {
-  const inc = sum(incomeIn(db, p, (x) => x.vehicleId === v.id), (x) => num(x.amount));
+  const trips = tripsIn(db, p, (x) => x.vehicleId === v.id);
+  const tripIncome = sum(trips, (x) => num(x.amount));
+  const tripExpense = sum(trips, (x) => num(x.expense));
+  const commission = sum(trips, (x) => num(x.commission));
+  const inc = sum(incomeIn(db, p, (x) => x.vehicleId === v.id), (x) => num(x.amount)) + tripIncome;
   const exps = expensesIn(db, p, (x) => x.vehicleId === v.id);
-  const exp = sum(exps, (x) => num(x.amount));
+  const exp = sum(exps, (x) => num(x.amount)) + tripExpense + commission;
   const share = partnerShareOf(db, v);
   const profit = inc - exp;
   const partnerAmt = (profit * share) / 100;
@@ -72,6 +94,21 @@ export function vehiclePL(db, v, p) {
     share, income: round2(inc), expense: round2(exp), profit: round2(profit),
     partnerAmt: round2(partnerAmt), ownerAmt: round2(profit - partnerAmt), partnerPaid: round2(partnerPaid),
     incomeCount: incomeIn(db, p, (x) => x.vehicleId === v.id).length, expenseCount: exps.length,
+    tripCount: trips.length, tripIncome: round2(tripIncome), tripExpense: round2(tripExpense), commission: round2(commission),
+  };
+}
+
+/** Care Of position. Period figures use p; balance is all-time commission minus all-time payouts. */
+export function careOfPL(db, careOf, p) {
+  const mine = (x) => x.careOfId === careOf.id;
+  const pt = tripsIn(db, p, mine);
+  const paidOut = sum(db.careofPayouts.filter((x) => mine(x) && inRange(x.date, p)), (x) => num(x.amount));
+  const allCommission = sum(db.trips.filter(mine), (x) => num(x.commission));
+  const allPaid = sum(db.careofPayouts.filter(mine), (x) => num(x.amount));
+  return {
+    careOfId: careOf.id, name: careOf.name, trips: pt.length,
+    amount: round2(sum(pt, (x) => num(x.amount))), commission: round2(sum(pt, (x) => num(x.commission))),
+    paidOut: round2(paidOut), balance: round2(allCommission - allPaid),
   };
 }
 
@@ -103,13 +140,17 @@ export function monthly(db, months, filter) {
   const exp = Object.fromEntries(months.map((m) => [m, 0]));
   db.income.forEach((x) => { const m = monthKey(x.date); if (m in inc && (!filter || filter(x))) inc[m] += num(x.amount); });
   db.expenses.forEach((x) => { const m = monthKey(x.date); if (m in exp && (!filter || filter(x))) exp[m] += num(x.amount); });
+  db.trips.forEach((x) => {
+    const m = monthKey(x.date);
+    if (m in inc && (!filter || filter(x))) { inc[m] += num(x.amount); exp[m] += num(x.expense) + num(x.commission); }
+  });
   return months.map((m) => ({ month: m, income: round2(inc[m]), expense: round2(exp[m]), profit: round2(inc[m] - exp[m]) }));
 }
 
 /** month keys to chart for a period: 6–12 months */
 export function chartMonths(db, p, today = todayFn()) {
   if (!p.from) {
-    const dates = [...db.income.map((x) => x.date), ...db.expenses.map((x) => x.date)].sort();
+    const dates = [...db.income.map((x) => x.date), ...db.expenses.map((x) => x.date), ...db.trips.map((x) => x.date)].sort();
     const ms = monthsBetween(dates[0] || today, today);
     return ms.length > 12 ? ms.slice(-12) : ms.length < 6 ? lastMonths(6, today) : ms;
   }
@@ -153,6 +194,11 @@ export function dashboard(db, today = todayFn()) {
   t.rows.forEach((r) => { if (r.profit < 0) alerts.push({ level: 'red', kind: 'loss', vehicleId: r.vehicleId, name: r.name, amount: r.profit }); });
   db.partners.forEach((x) => { const b = partnerPL(db, x, null).balance; if (b > 0) alerts.push({ level: 'blue', kind: 'owe-partner', partnerId: x.id, name: x.name, amount: b }); });
 
+  const pending = db.trips.filter((x) => x.paymentStatus === 'Pending');
+  const unpaid = round2(sum(pending, (x) => num(x.amount)));
+  if (unpaid > 0) alerts.push({ level: 'amber', kind: 'unpaid-trips', amount: unpaid, count: pending.length });
+  const commissionDue = round2(sum(db.careofs.map((c) => careOfPL(db, c, null).balance), (b) => Math.max(0, b)));
+
   const recent = [
     ...db.income.slice(0, 8).map((x) => ({ kind: 'income', id: x.id, date: x.date, vehicleId: x.vehicleId, vehicleName: nameOf(db, 'vehicles', x.vehicleId), label: x.type, amount: x.amount, createdAt: x.createdAt })),
     ...db.expenses.slice(0, 8).map((x) => ({ kind: 'expense', id: x.id, date: x.date, vehicleId: x.vehicleId, vehicleName: nameOf(db, 'vehicles', x.vehicleId), label: x.category, amount: x.amount, createdAt: x.createdAt })),
@@ -160,7 +206,7 @@ export function dashboard(db, today = todayFn()) {
 
   return {
     period: month,
-    month: { income: t.income, expense: t.expense, profit: t.profit, ownerAmt: t.ownerAmt, partnerAmt: t.partnerAmt },
+    month: { income: t.income, expense: t.expense, profit: t.profit, ownerAmt: t.ownerAmt, partnerAmt: t.partnerAmt, tripCount: tripsIn(db, month).length },
     lastMonth: { income: lt.income, expense: lt.expense, profit: lt.profit },
     vehicles: t.rows.map(({ vehicleId, name, income, expense, profit }) => ({ vehicleId, name, income, expense, profit })),
     monthly: monthly(db, months),
@@ -168,6 +214,7 @@ export function dashboard(db, today = todayFn()) {
       vehicles: db.vehicles.length, activeVehicles: db.vehicles.filter((v) => v.status === 'Active').length,
       drivers: db.drivers.length, partners: db.partners.length,
     },
+    unpaid, commissionDue,
     alerts, recent,
   };
 }
@@ -184,7 +231,7 @@ export function vehicleDetail(db, v, p, today) {
   return {
     pl,
     monthly: monthly(db, months, (x) => x.vehicleId === v.id),
-    categories: categoryTotals(expensesIn(db, p, (x) => x.vehicleId === v.id)),
+    categories: categoryTotals([...expensesIn(db, p, (x) => x.vehicleId === v.id), ...tripCostItems(tripsIn(db, p, (x) => x.vehicleId === v.id))]),
   };
 }
 
@@ -195,12 +242,19 @@ export function partnerDetail(db, partner, p) {
 export function driverStats(db, driver, p) {
   const list = incomeIn(db, p, (x) => x.driverId === driver.id);
   const total = sum(list, (x) => num(x.amount));
-  return { income: round2(total), count: list.length, average: round2(list.length ? total / list.length : 0) };
+  const tr = tripsIn(db, p, (x) => x.driverId === driver.id);
+  const tripAmount = sum(tr, (x) => num(x.amount));
+  const tripExpense = sum(tr, (x) => num(x.expense));
+  return {
+    income: round2(total), count: list.length, average: round2(list.length ? total / list.length : 0),
+    trips: tr.length, tripAmount: round2(tripAmount), tripExpense: round2(tripExpense), tripNet: round2(tripAmount - tripExpense),
+    unpaid: round2(sum(tr.filter((x) => x.paymentStatus === 'Pending'), (x) => num(x.amount))),
+  };
 }
 
 /* ---------------- reports ---------------- */
 // Column types: text | num | money | pl (money coloured by sign) | pct
-export const REPORT_TYPES = ['summary', 'vehicles', 'partners', 'drivers', 'categories', 'monthly'];
+export const REPORT_TYPES = ['summary', 'vehicles', 'partners', 'drivers', 'categories', 'monthly', 'driverSummary', 'careOf'];
 
 export function report(db, type, p, today = todayFn()) {
   const t = totals(db, p);
@@ -219,7 +273,7 @@ export function report(db, type, p, today = todayFn()) {
           ['Profit margin', t.income ? `${Math.round((t.profit / t.income) * 100)}%` : '—', 'text'],
           ['Your share (after partner splits)', t.ownerAmt, 'pl'], ['Partners’ share', t.partnerAmt, 'pl'],
           ['Paid to partners in this period', round2(paid), 'money'], ['Partner balances still due (all time)', round2(owed), 'pl'],
-          ['Income entries', incomeIn(db, p).length, 'num'], ['Expense entries', expensesIn(db, p).length, 'num'],
+          ['Income entries', incomeIn(db, p).length, 'num'], ['Expense entries', expensesIn(db, p).length, 'num'], ['Trips', tripsIn(db, p).length, 'num'],
           ['Vehicles (active / total)', `${db.vehicles.filter((v) => v.status === 'Active').length} / ${db.vehicles.length}`, 'text'],
           ['Shared vehicles', db.vehicles.filter((v) => partnerShareOf(db, v)).length, 'num'],
           ['Drivers', db.drivers.length, 'num'], ['Partners', db.partners.length, 'num'],
@@ -275,7 +329,7 @@ export function report(db, type, p, today = todayFn()) {
       };
     }
     case 'categories': {
-      const list = expensesIn(db, p);
+      const list = [...expensesIn(db, p), ...tripCostItems(tripsIn(db, p))];
       const cats = categoryTotals(list);
       const tot = sum(list, (x) => num(x.amount));
       const count = (k) => list.filter((x) => x.category === k).length;
@@ -303,6 +357,37 @@ export function report(db, type, p, today = todayFn()) {
         rows: ser.map((m) => { run += m.profit; return [m.month, m.income, m.expense, m.profit, round2(run)]; }),
         total: ['Total', round2(sum(ser, (m) => m.income)), round2(sum(ser, (m) => m.expense)), round2(sum(ser, (m) => m.profit)), ''],
         chart: { type: 'columns', labels: ms, series: [{ name: 'Profit / Loss', color: 'income', colorNeg: 'expense', values: ser.map((m) => m.profit) }] },
+      };
+    }
+    case 'driverSummary': {
+      const rows = db.drivers.map((d) => {
+        const tr = tripsIn(db, p, (x) => x.driverId === d.id);
+        const byType = TRIP_TYPES.map((ty) => round2(sum(tr.filter((x) => x.tripType === ty), (x) => num(x.amount))));
+        const amount = round2(sum(tr, (x) => num(x.amount)));
+        const exp = round2(sum(tr, (x) => num(x.expense)));
+        return [d.name, tr.length, ...byType, exp, amount, round2(amount - exp)];
+      });
+      const col = (i) => round2(sum(rows, (r) => r[i]));
+      const n = TRIP_TYPES.length;
+      return {
+        title: 'Driver-wise trip summary',
+        cols: [{ label: 'Driver', type: 'text' }, { label: 'Trips', type: 'num' }, ...TRIP_TYPES.map((ty) => ({ label: ty, type: 'money' })),
+          { label: 'Expense', type: 'money' }, { label: 'Total', type: 'money' }, { label: 'Net', type: 'pl' }],
+        rows,
+        total: ['Total', col(1), ...TRIP_TYPES.map((_, i) => col(2 + i)), col(2 + n), col(3 + n), col(4 + n)],
+        chart: { type: 'hbars', items: rows.map((r) => ({ label: r[0], value: r[3 + n] })) },
+        note: 'Net = trip total − trip expense (Care Of commission is not deducted here).',
+      };
+    }
+    case 'careOf': {
+      const rows = db.careofs.map((c) => careOfPL(db, c, p));
+      return {
+        title: 'Care Of commission',
+        cols: [{ label: 'Care Of', type: 'text' }, { label: 'Trips', type: 'num' }, { label: 'Amount', type: 'money' }, { label: 'Commission', type: 'money' }, { label: 'Paid', type: 'money' }, { label: 'Balance', type: 'pl' }],
+        rows: rows.map((r) => [r.name, r.trips, r.amount, r.commission, r.paidOut, r.balance]),
+        total: ['Total', sum(rows, (r) => r.trips), ...['amount', 'commission', 'paidOut', 'balance'].map((k) => round2(sum(rows, (r) => r[k])))],
+        chart: { type: 'hbars', items: rows.map((r) => ({ label: r.name, value: r.commission })) },
+        note: 'Balance = all-time commission − all-time payouts. Positive = you owe them.',
       };
     }
     default:
