@@ -7,11 +7,11 @@ import { useApp } from '../context/AppContext.jsx';
 
 const NAV = [
   ['Overview', [['/', 'Dashboard', 'dashboard']]],
-  ['Fleet', [['/vehicles', 'Vehicles', 'bike'], ['/drivers', 'Drivers', 'driver'], ['/partners', 'Partners', 'partner']]],
-  ['Money', [['/income', 'Income', 'income'], ['/expenses', 'Expenses', 'expense'], ['/profit', 'Profit & Loss', 'profit']]],
+  ['Fleet', [['/vehicles', 'Vehicles', 'bike'], ['/drivers', 'Drivers', 'driver'], ['/partners', 'Partners', 'partner'], ['/careof', 'Care Of', 'wallet']]],
+  ['Money', [['/trips', 'Trips', 'car'], ['/income', 'Income', 'income'], ['/expenses', 'Expenses', 'expense'], ['/profit', 'Profit & Loss', 'profit']]],
   ['Insights', [['/reports', 'Reports', 'report'], ['/settings', 'Settings', 'settings']]],
 ];
-const TITLES = { '': 'Dashboard', vehicles: 'Vehicles', drivers: 'Drivers', partners: 'Partners', income: 'Income', expenses: 'Expenses', profit: 'Profit & Loss', reports: 'Reports', settings: 'Settings' };
+const TITLES = { '': 'Dashboard', vehicles: 'Vehicles', drivers: 'Drivers', partners: 'Partners', careof: 'Care Of', trips: 'Trips', income: 'Income', expenses: 'Expenses', profit: 'Profit & Loss', reports: 'Reports', settings: 'Settings' };
 
 export default function Layout() {
   const { settings, user, logout, confirm } = useApp();

@@ -167,6 +167,9 @@ td .sub{display:block;white-space:nowrap;font-size:11.5px;color:var(--muted);fon
 .alert-list li:last-child{border-bottom:0}
 
 .print-head{display:none}
+.badge-btn{border:0;background:none;padding:0;cursor:pointer;font:inherit}
+.badge-btn:hover .badge{outline:1px solid currentColor}
+.toolbar input[type=month]{padding:7px 10px}
 
 @media (max-width:1000px){
   .grid2{grid-template-columns:1fr}

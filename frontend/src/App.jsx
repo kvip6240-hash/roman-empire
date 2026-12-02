@@ -8,6 +8,8 @@ import { VehiclesPage, VehicleDetailPage } from './pages/Vehicles.jsx';
 import { DriversPage, DriverDetailPage } from './pages/Drivers.jsx';
 import { PartnersPage, PartnerDetailPage } from './pages/Partners.jsx';
 import { IncomePage, ExpensesPage, ProfitPage } from './pages/Money.jsx';
+import TripsPage from './pages/Trips.jsx';
+import { CareOfPage, CareOfDetailPage } from './pages/CareOf.jsx';
 import ReportsPage from './pages/Reports.jsx';
 import SettingsPage from './pages/Settings.jsx';
 
@@ -27,6 +29,9 @@ function Gate() {
         <Route path="drivers/:id" element={<DriverDetailPage />} />
         <Route path="partners" element={<PartnersPage />} />
         <Route path="partners/:id" element={<PartnerDetailPage />} />
+        <Route path="trips" element={<TripsPage />} />
+        <Route path="careof" element={<CareOfPage />} />
+        <Route path="careof/:id" element={<CareOfDetailPage />} />
         <Route path="income" element={<IncomePage />} />
         <Route path="expenses" element={<ExpensesPage />} />
         <Route path="profit" element={<ProfitPage />} />

@@ -17,7 +17,10 @@ function ModalFrame({ onClose, children }) {
 
 /**
  * spec: { title, fields: [{ name, label, type, options, required, min, max, step, help, placeholder, full }],
- *         values, submitLabel, onSave: async (values) => void, onChange?: (name, values) => patch, success }
+ *         values, submitLabel, onSave: async (values) => void, onChange?: (name, values, touched) => patch, success,
+ *         touched?: [field names already "owned" by the user] }
+ * Field extras: hidden(values) / disabled(values). `touched` is the set of fields the user has typed in
+ * (emptying a field un-touches it), so onChange can recalculate only fields the user has not edited.
  */
 function FormModal({ spec, onClose }) {
   const { notify, refresh } = useApp();
@@ -29,12 +32,14 @@ function FormModal({ spec, onClose }) {
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const firstRef = useRef(null);
+  const touchedRef = useRef(new Set(spec.touched || []));
   useEffect(() => { firstRef.current?.focus(); }, []);
 
   const set = (name, val) => {
+    if (val === '') touchedRef.current.delete(name); else touchedRef.current.add(name);
     setValues((old) => {
       let next = { ...old, [name]: val };
-      if (spec.onChange) next = { ...next, ...(spec.onChange(name, next) || {}) };
+      if (spec.onChange) next = { ...next, ...(spec.onChange(name, next, touchedRef.current) || {}) };
       return next;
     });
     setErrors((e) => ({ ...e, [name]: undefined }));
@@ -44,6 +49,7 @@ function FormModal({ spec, onClose }) {
     e.preventDefault();
     const errs = {};
     spec.fields.forEach((f) => {
+      if (f.hidden?.(values)) return;
       const v = values[f.name];
       const empty = v === '' || v == null;
       if (f.required && empty) errs[f.name] = 'Required';
@@ -81,7 +87,9 @@ function FormModal({ spec, onClose }) {
         <div className="modal-body">
           <div className="form-grid">
             {spec.fields.map((f, i) => {
+              if (f.hidden?.(values)) return null;
               const common = {
+                disabled: f.disabled ? !!f.disabled(values) : undefined,
                 name: f.name, value: values[f.name] ?? '', ref: i === 0 ? firstRef : undefined,
                 onChange: (e) => set(f.name, e.target.value),
               };

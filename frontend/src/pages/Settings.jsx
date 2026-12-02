@@ -4,14 +4,18 @@ import { get, post, put, del } from '../lib/api.js';
 import { downloadFile, today } from '../lib/format.js';
 import { PageHead, Button, Card } from '../components/ui.jsx';
 
+const RATE_FIELDS = [['fullDay', 'Full day'], ['halfDay', 'Half day'], ['hourly', 'Per hour (Hourly trips)'], ['transfer', 'Transfer'], ['pointToPoint', 'Point to point'], ['extraHour', 'Extra hour']];
+
 export default function SettingsPage() {
   const { settings, saveSettings, user, setUser, notify, confirm, refresh } = useApp();
   const [biz, setBiz] = useState({ company: '', tagline: '', currency: '' });
   const [me, setMe] = useState({ name: '', email: '' });
   const [pw, setPw] = useState({ currentPassword: '', newPassword: '', confirm: '' });
+  const [rates, setRates] = useState({});
   const fileRef = useRef(null);
 
   useEffect(() => { if (settings) setBiz({ company: settings.company, tagline: settings.tagline, currency: settings.currency }); }, [settings]);
+  useEffect(() => { if (settings?.rates) setRates(settings.rates); }, [settings]);
   useEffect(() => { if (user) setMe({ name: user.name, email: user.email }); }, [user]);
 
   const run = async (fn, ok) => { try { await fn(); notify(ok); } catch (e) { notify(e.message); } };
@@ -64,6 +68,18 @@ export default function SettingsPage() {
           </form>
         </Card>
       </div>
+      <Card title="Rate card">
+        <p className="muted small" style={{ marginTop: 0, lineHeight: 1.6 }}>Default prices used to fill in the amount when you add a trip. You can always type a different amount on the trip itself.</p>
+        <form className="form-grid" onSubmit={(e) => {
+          e.preventDefault();
+          run(() => saveSettings({ rates: Object.fromEntries(RATE_FIELDS.map(([k]) => [k, Number(rates[k]) || 0])) }), 'Rate card saved');
+        }}>
+          {RATE_FIELDS.map(([k, label]) => (
+            <label className="field" key={k}><span>{label}</span><input type="number" min="0" step="0.01" value={rates[k] ?? ''} onChange={(e) => setRates({ ...rates, [k]: e.target.value })} /></label>
+          ))}
+          <div className="field full"><button className="btn btn-primary" type="submit" style={{ alignSelf: 'flex-start' }}>Save rate card</button></div>
+        </form>
+      </Card>
       <Card title="Your data">
         <p className="muted small" style={{ marginTop: 0, lineHeight: 1.6 }}>Your data is stored in the MongoDB database on your server. Download a backup regularly and keep it somewhere safe.</p>
         <div className="actions">
