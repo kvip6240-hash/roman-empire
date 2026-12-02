@@ -11,6 +11,7 @@
 **Spec:** `docs/superpowers/specs/2026-12-02-ui-refresh-design.md`
 
 ## Global Constraints
+- **Direction C · Executive (chosen 2026-12-02) — the spec section "Chosen direction" is binding and overrides the font/token/radius/sidebar lines below where they differ** (ivory ground, burgundy `#8f1d2c` brand, deep burgundy `#3a0d14` sidebar, Newsreader serif titles + headline figures, Instrument Sans body, pill buttons, 12px white panels for tables/lists; dense Ledger-style tables).
 - No changes under `backend/`; no changes to API calls, routes, form field names, validation rules, money calculations or CSV/print output contents.
 - Font: IBM Plex Sans 400/500/600/700 (replaces Montserrat); `font-variant-numeric: tabular-nums` on all money/number cells and figures.
 - Tokens (exact): page `#ffffff`, subtle surface `#fafaf9`, ink `#1c1917`, muted text `#78716c`, hairline `#e7e5e4`, brand red `#b91c1c` (hover `#991b1b`, tint `#fef2f2`), profit green `#15803d`, warning amber `#b45309`. Radius 6px (inputs, buttons, tables); no box-shadows except dialogs/drawer.

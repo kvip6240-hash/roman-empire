@@ -15,7 +15,19 @@ The owner feels the app "looks AI-made". The cause is the stock admin-template p
 - **B. Restyle + rework the main screens – chosen by the owner.**
 - Ready-made design kit – rejected (generic look).
 
-## Design (my calls, open to correction)
+## Chosen direction (2026-12-02, after research + 3 mockups)
+Owner asked for "premium and professional" and to pick the best of three mockups (canvas https://claude.ai/artifact/GA3gexenf52iSc1tD5r7EL: A Ledger, B Command, C Executive). Chosen: **C · Executive** for identity, with **A's dense tables** for data-heavy screens. This overrides the type/colour/shape/menu lines below where they differ:
+- Ground ivory `#faf8f4`; content panels white `#ffffff` with `#ebe4de` 1px border and 12px radius (used sparingly: tables/lists, not every number); hairlines `#ebe4de` / `#f1ebe6`.
+- Ink `#241a1b`, muted `#6f6264`, secondary text `#4b3f41`.
+- Brand burgundy `#8f1d2c` (hover `#6d1420`) for primary buttons, links, money owed/losses; profit green `#166534`; warning `#b45309`.
+- Sidebar solid deep burgundy `#3a0d14`, company name in the serif, nav text `#ecd7d9`, active item `#ffffff1a` background + white text.
+- Type: **Newsreader** (serif) for page titles (≈34–38px), section titles (≈20px) and headline figures (≈34–36px, lining tabular numerals); **Instrument Sans** for everything else (14px body, 13px tables).
+- Buttons: pill (999px radius); primary burgundy solid, secondary transparent with `#d8cfc9` border.
+- Status: outlined pill (Pending burgundy text + `#e9c9cd` border; Paid green text + `#bfdcc8` border).
+- Charts: income `#24649e`, expenses `#b91c1c` (validated).
+- Trips sheet, reports and other wide tables: compact Ledger-style rows (13px, ~36px rows, no wrapping, tabular numbers) inside a white panel.
+
+## Design (original calls; superseded where the chosen direction differs)
 **Type:** IBM Plex Sans (replaces Montserrat) – businesslike, very readable; tabular numbers everywhere money appears. Sizes: 13px tables, 14px body, 20px page titles, 28px headline figures. Sentence-case labels, no letter-spaced caps.
 
 **Colour:** white pages, near-black ink, warm-grey hairlines. One brand red used only for primary buttons, the active menu item and losses/overdue. Green only for profit figures. Charts: income deep navy `#24649e`, expenses red `#b91c1c` (charcoal was tried and failed the colour-blind/chroma validator; this pair passes all checks).
