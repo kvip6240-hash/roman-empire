@@ -9,13 +9,13 @@ import { PageHead, Button, Tile, PL, Card, Table, Badge, RowActions, Loading, Er
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export const dayName = (d) => (d ? DAYS[parse(d).getDay()] : '');
-const monthRange = (mk) => {
+export const monthRange = (mk) => {
   const [y, m] = mk.split('-').map(Number);
   const last = new Date(y, m, 0).getDate();
   return { from: `${mk}-01`, to: `${mk}-${String(last).padStart(2, '0')}` };
 };
-const sum = (list, k) => list.reduce((a, x) => a + (Number(x[k]) || 0), 0);
-const net = (x) => (Number(x.amount) || 0) - (Number(x.expense) || 0);
+export const sum = (list, k) => list.reduce((a, x) => a + (Number(x[k]) || 0), 0);
+export const net = (x) => (Number(x.amount) || 0) - (Number(x.expense) || 0);
 
 export function PaidBadge({ trip, onToggle }) {
   const paid = trip.paymentStatus === 'Paid';

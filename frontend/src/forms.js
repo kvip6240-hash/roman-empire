@@ -146,8 +146,8 @@ export function useForms() {
         values: t
           ? { ...t, driverId: t.driverId || '', vehicleId: t.vehicleId || '', careOfId: t.careOfId || '', hours: t.hours ?? '' }
           : { date: today(), tripType: 'Full Day', extraHours: 0, expense: 0, paymentStatus: 'Pending', amount: suggestAmount({ tripType: 'Full Day' }, rates), commission: 0, ...(preset || {}) },
-        // an existing trip keeps its saved amount/commission until the user clears the field
-        touched: t ? ['amount', 'commission'] : [],
+        // an existing trip keeps its saved amount/commission/driver until the user clears the field
+        touched: t ? ['amount', 'commission', 'driverId'] : [],
         fields: [
           { name: 'date', label: 'Date', type: 'date', required: true },
           { name: 'tripType', label: 'Trip type', type: 'select', options: m.tripTypes || [] },

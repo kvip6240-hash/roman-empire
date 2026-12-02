@@ -6,7 +6,7 @@ import PeriodBar from '../components/PeriodBar.jsx';
 import { PageHead, Button, PL, Card, Table, Loading, ErrorBox } from '../components/ui.jsx';
 import { ColumnChart, HBars, Legend } from '../components/Charts.jsx';
 
-const TABS = [['summary', 'Summary'], ['vehicles', 'Vehicle-wise'], ['partners', 'Partner-wise'], ['drivers', 'Driver-wise'], ['categories', 'Expense categories'], ['monthly', 'Month-wise']];
+const TABS = [['summary', 'Summary'], ['vehicles', 'Vehicle-wise'], ['partners', 'Partner-wise'], ['drivers', 'Driver-wise'], ['driverSummary', 'Driver summary'], ['careOf', 'Care Of'], ['categories', 'Expense categories'], ['monthly', 'Month-wise']];
 const ALIGN_RIGHT = new Set(['money', 'pl', 'num', 'raw']);
 
 function cell(v, type) {

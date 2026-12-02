@@ -315,17 +315,19 @@ export function report(db, type, p, today = todayFn()) {
     case 'drivers': {
       const dr = db.drivers.map((d) => {
         const s = driverStats(db, d, p);
-        return [d.name, d.phone, db.vehicles.filter((v) => v.driverId === d.id).map((v) => v.name).join(', ') || '—', d.licenseExpiry || '—', d.status, s.count, s.income, s.average];
-      }).sort((a, b) => b[6] - a[6]);
+        return [d.name, d.phone, db.vehicles.filter((v) => v.driverId === d.id).map((v) => v.name).join(', ') || '—', d.licenseExpiry || '—', d.status, s.count, s.income, s.average, s.trips, s.tripAmount, round2(s.income + s.tripAmount)];
+      }).sort((a, b) => b[10] - a[10]);
       return {
         title: 'Driver-wise income',
         cols: [
           { label: 'Driver', type: 'text' }, { label: 'Phone', type: 'text' }, { label: 'Vehicle', type: 'text' }, { label: 'Licence expiry', type: 'date' },
           { label: 'Status', type: 'text' }, { label: 'Entries', type: 'num' }, { label: 'Income brought in', type: 'money' }, { label: 'Avg per entry', type: 'money' },
+          { label: 'Trips', type: 'num' }, { label: 'Trip amount', type: 'money' }, { label: 'Total brought in', type: 'money' },
         ],
         rows: dr,
-        total: ['Total', '', '', '', '', sum(dr, (r) => r[5]), round2(sum(dr, (r) => r[6])), ''],
-        chart: { type: 'hbars', items: dr.map((r) => ({ label: r[0], value: r[6] })) },
+        total: ['Total', '', '', '', '', sum(dr, (r) => r[5]), round2(sum(dr, (r) => r[6])), '', sum(dr, (r) => r[8]), round2(sum(dr, (r) => r[9])), round2(sum(dr, (r) => r[10]))],
+        chart: { type: 'hbars', items: dr.map((r) => ({ label: r[0], value: r[10] })) },
+        note: 'Total brought in = income entries + trip amounts for the period.',
       };
     }
     case 'categories': {

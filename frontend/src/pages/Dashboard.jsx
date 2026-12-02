@@ -4,7 +4,7 @@ import { useForms } from '../forms.js';
 import { PageHead, Button, Tile, PL, Card, Table, Badge, Loading, ErrorBox } from '../components/ui.jsx';
 import { ColumnChart, HBars, Legend } from '../components/Charts.jsx';
 import Icon from '../components/Icon.jsx';
-import { money, fmtDate, today } from '../lib/format.js';
+import { money, fmtDate, today, plural } from '../lib/format.js';
 
 function delta(now, before) {
   if (!before) return '';
@@ -22,6 +22,7 @@ function AlertText({ a }) {
     case 'in-repair': return <>{v} is in repair</>;
     case 'no-driver': return <>{v} has no driver assigned</>;
     case 'loss': return <>{v} is in loss this month ({money(a.amount)})</>;
+    case 'unpaid-trips': return <><Link to="/trips">{plural(a.count, 'unpaid trip', 'unpaid trips')}</Link> – {money(a.amount)} waiting to be collected</>;
     case 'owe-partner': return <>You owe {p} {money(a.amount)}</>;
     default: return null;
   }
@@ -44,6 +45,7 @@ export default function Dashboard() {
   if (!data) return <>{head}<Loading /></>;
 
   const { month: t, lastMonth: lt, counts } = data;
+  const unpaidAlert = data.alerts.find((a) => a.kind === 'unpaid-trips');
 
   if (!counts.vehicles) {
     return (
@@ -69,6 +71,8 @@ export default function Dashboard() {
         <Tile label="Income this month" value={money(t.income)} icon="income" tone="blue" sub={delta(t.income, lt.income)} />
         <Tile label="Expenses this month" value={money(t.expense)} icon="expense" tone="red" sub={delta(t.expense, lt.expense)} />
         <Tile label={t.profit >= 0 ? 'Profit this month' : 'Loss this month'} value={<PL value={t.profit} />} icon={t.profit >= 0 ? 'profit' : 'loss'} tone={t.profit >= 0 ? 'green' : 'red'} sub={`Your share ${money(t.ownerAmt)}`} />
+        <Tile label="Unpaid trips" value={money(data.unpaid)} icon="alert" tone="amber" sub={unpaidAlert ? plural(unpaidAlert.count, 'trip', 'trips') + ' waiting' : 'All trips paid'} />
+        <Tile label="Commission due" value={money(data.commissionDue)} icon="partner" tone="red" sub="Owed to Care Of" />
         <Tile label="Fleet" value={`${counts.activeVehicles} / ${counts.vehicles} active`} icon="bike" sub={`${counts.drivers} drivers · ${counts.partners} partners`} />
       </div>
       <div className="grid2">

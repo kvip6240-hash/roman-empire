@@ -208,3 +208,27 @@ test('normalisation: type change clears hours; commission needs a Care Of', asyn
   assert.equal(cl.status, 200);
   assert.equal(cl.body.commission, 0);
 });
+
+test('month edges: trips on the 31st and the 1st fall in the right month; drivers report counts trips', async () => {
+  const d = (await api.post('/api/drivers', { name: 'Cy', phone: '3' })).body;
+  const v = (await api.post('/api/vehicles', { name: 'Van2', plate: 'C3', type: 'Van' })).body;
+  const mk = (date, amount) => api.post('/api/trips', { date, driverId: d.id, vehicleId: v.id, tripType: 'Full Day', amount });
+  assert.equal((await mk('2026-03-31', 300)).status, 201);
+  assert.equal((await mk('2026-04-01', 700)).status, 201);
+  assert.equal((await api.post('/api/income', { vehicleId: v.id, driverId: d.id, date: '2026-03-15', type: 'Rent', amount: 100 })).status, 201);
+
+  const mar = (await api.get(`/api/trips?driverId=${d.id}&from=2026-03-01&to=2026-03-31`)).body;
+  assert.deepEqual(mar.map((x) => x.date), ['2026-03-31']);
+  const apr = (await api.get(`/api/trips?driverId=${d.id}&from=2026-04-01&to=2026-04-30`)).body;
+  assert.deepEqual(apr.map((x) => x.date), ['2026-04-01']);
+
+  const ds = (await api.get('/api/reports/driverSummary?from=2026-03-01&to=2026-03-31')).body;
+  const row = ds.rows.find((r) => r[0] === 'Cy');
+  assert.equal(row[1], 1);
+  assert.equal(row[row.length - 2], 300);
+
+  const rep = (await api.get('/api/reports/drivers?from=2026-03-01&to=2026-03-31')).body;
+  const cy = rep.rows.find((r) => r[0] === 'Cy');
+  assert.deepEqual([cy[5], cy[6], cy[8], cy[9], cy[10]], [1, 100, 1, 300, 400]);
+  assert.equal(rep.total[10], rep.rows.reduce((a, r) => a + r[10], 0));
+});
