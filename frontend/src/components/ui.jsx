@@ -22,32 +22,40 @@ export function Button({ icon, children, primary, danger, small, ...rest }) {
   );
 }
 
+const TONES = { blue: 'blue', orange: 'orange', green: 'green', amber: 'amber', rose: 'rose', red: 'rose' };
+const VALUE_TONES = { neg: ['v-neg', 'rose'], pos: ['v-pos', 'green'], warn: ['v-warn', 'amber'] };
+
 /**
- * One plain figure: label, value, optional sub line. No icon tile – `icon` is accepted but ignored.
- * `tone` colours the value only when it carries meaning: 'neg' (red), 'pos' (green), 'warn' (amber).
- * Older decorative tones ('blue', 'red', 'green', 'amber') are ignored so the row stays calm.
+ * A figure card: tinted icon square, label, value and optional sub line, with a soft tint circle in the corner.
+ * `tone`: blue | orange | green | amber | rose (legacy 'red' → rose). With no tone the card takes its
+ * colour from its position in the row (blue, orange, green, amber, rose).
+ * 'neg' / 'pos' / 'warn' also colour the value (red / green / amber).
  */
 export function Tile({ label, value, icon, tone = '', sub }) {
-  const t = ['neg', 'pos', 'warn'].includes(tone) ? ` t-${tone}` : '';
+  const [vCls, vTone] = VALUE_TONES[tone] || [];
+  const t = TONES[tone] || vTone;
   return (
-    <div className={`figure${t}`}>
-      <label>{label}</label>
-      <b>{value}</b>
-      {sub && <small>{sub}</small>}
+    <div className={`figure${t ? ` tone-${t}` : ''}${vCls ? ` ${vCls}` : ''}`}>
+      {icon && <span className="fig-ic" aria-hidden="true"><Icon name={icon} size={24} /></span>}
+      <div className="fig-txt">
+        <label>{label}</label>
+        <b title={typeof value === 'string' ? value : undefined}>{value}</b>
+        {sub && <small>{sub}</small>}
+      </div>
     </div>
   );
 }
 
-/** A single row of figures separated by hairlines (wraps to 2 columns on phones). */
+/** A responsive grid of figure cards. */
 export const Figures = ({ children }) => <div className="figures">{children}</div>;
 
-/** Dot + text. Tones: gray, green, amber, red, blue ('brand' renders as gray). */
+/** Soft filled chip. Tones: gray, green, amber, red, blue, orange ('brand' renders as gray). */
 export const Badge = ({ tone = 'gray', children }) => <span className={`badge b-${tone}`}>{children}</span>;
 export const StatusBadge = ({ status }) => <Badge tone={status === 'Active' ? 'green' : status === 'In Repair' ? 'amber' : 'gray'}>{status}</Badge>;
 export const Money = ({ value }) => <>{money(value)}</>;
 export const PL = ({ value }) => <span className={plClass(value)}>{money(value)}</span>;
 
-/** A flat section: title row over a hairline, then content. No box, no shadow. */
+/** A white card: optional title row, then content. */
 export function Card({ title, right, children, flush, className = '' }) {
   return (
     <section className={`card ${className}`}>
@@ -108,7 +116,7 @@ export function LicenceBadge({ expiry }) {
   return <>{fmtDate(expiry)}</>;
 }
 
-/** Initials in a neutral circle (`blue` is accepted for older callers but no longer changes the colour). */
+/** Initials in a rose-tint circle (`blue` is accepted for older callers but no longer changes the colour). */
 export function Avatar({ name, blue }) {
   const ini = String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
   return <span className="avatar" aria-hidden="true">{ini}</span>;
