@@ -3,8 +3,8 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { money, moneyShort, plClass, esc, fmtMonth, monthLabels } from '../lib/format.js';
 
-// colours by role – income blue / expense red (validated for colour-blind separation)
-const COLORS = { income: 'var(--income)', expense: 'var(--expense)' };
+// colours by role – income deep navy / expenses brand red (validated for colour-blind separation)
+const COLORS = { income: '#24649e', expense: '#b91c1c' };
 const col = (c) => COLORS[c] || c;
 
 export function Legend({ items }) {
@@ -48,7 +48,7 @@ export function ColumnChart({ months, series, height = 260, label = 'Chart' }) {
   const color = (s, v) => col(s.colorNeg && v < 0 ? s.colorNeg : s.color);
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="chart" role="img" aria-label={label}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="chart" preserveAspectRatio="xMinYMid meet" role="img" aria-label={label}>
       {ticks.map((t) => (
         <g key={t}>
           <line x1={pl} x2={W - pr} y1={y(t)} y2={y(t)} className={`grid${t === 0 ? ' zero' : ''}`} />
@@ -61,7 +61,7 @@ export function ColumnChart({ months, series, height = 260, label = 'Chart' }) {
         return (
           <g key={m}>
             <text x={pl + band * i + band / 2} y={H - 10} className="tick" textAnchor="middle">{labels[i]}</text>
-            {series.map((s, j) => <path key={s.name} d={barPath(x0 + j * (bw + 2), y(0), y(s.values[i]), bw, 4)} fill={color(s, s.values[i])} />)}
+            {series.map((s, j) => <path key={s.name} d={barPath(x0 + j * (bw + 2), y(0), y(s.values[i]), bw, 2)} fill={color(s, s.values[i])} />)}
             <rect x={pl + band * i} y={pt} width={band} height={H - pt - pb} className="hit" data-tip={tip} />
           </g>
         );

@@ -5,7 +5,7 @@ import { del } from '../lib/api.js';
 import { money, fmtDate, plural } from '../lib/format.js';
 import { periodText } from '../lib/period.js';
 import PeriodBar from '../components/PeriodBar.jsx';
-import { PageHead, Button, Tile, PL, Card, Table, Badge, RowActions, Loading, ErrorBox, Avatar } from '../components/ui.jsx';
+import { PageHead, Button, Tile, Figures, PL, Card, Table, Badge, RowActions, Loading, ErrorBox, Avatar } from '../components/ui.jsx';
 
 function confirmDelete(confirm, x, after) {
   confirm({
@@ -73,16 +73,16 @@ export function PartnerDetailPage() {
         <Button icon="edit" onClick={() => forms.partner(x)}>Edit</Button>
         <Button icon="trash" danger onClick={() => confirmDelete(confirm, x, () => nav('/partners'))}>Delete</Button>
       </PageHead>
-      <div className="tiles">
+      <Figures>
         <Tile label="Balance due (all time)" value={<PL value={allTime.balance} />} icon="wallet" tone={allTime.balance >= 0 ? 'blue' : 'red'} sub={balanceText(allTime.balance, x.name)} />
-      </div>
+      </Figures>
       <PeriodBar />
-      <div className="tiles">
+      <Figures>
         <Tile label="Profit of shared vehicles" value={<PL value={pl.profit} />} icon="profit" tone="green" sub={`Income ${money(pl.income)} − Expenses ${money(pl.expense)}`} />
         <Tile label="Their share of profit" value={<PL value={pl.share} />} icon="partner" tone="blue" />
         <Tile label="Expenses they paid" value={money(pl.expensesPaid)} icon="expense" tone="amber" sub="Added back to their balance" />
         <Tile label="Paid to them" value={money(pl.paidOut)} icon="pay" />
-      </div>
+      </Figures>
       <Card title="Shared vehicles" right={<span className="muted small">{periodText(range)}</span>} flush>
         <Table rows={pl.vehicles} rowKey={(r) => r.vehicleId} empty={`No shared vehicles. Edit a vehicle and choose ${x.name} as partner.`}
           footer={pl.vehicles.length ? ['Total', '', money(pl.income), money(pl.expense), <PL value={pl.profit} />, <PL value={pl.profit - pl.share} />, <PL value={pl.share} />] : null}

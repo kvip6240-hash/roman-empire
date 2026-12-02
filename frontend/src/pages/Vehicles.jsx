@@ -7,7 +7,7 @@ import { money, fmtDate, plural } from '../lib/format.js';
 import { periodText } from '../lib/period.js';
 import PeriodBar from '../components/PeriodBar.jsx';
 import Icon, { vehicleIconName } from '../components/Icon.jsx';
-import { PageHead, Button, Tile, PL, Card, Table, Badge, StatusBadge, RowActions, Loading, ErrorBox, SearchBox, Select } from '../components/ui.jsx';
+import { PageHead, Button, Tile, Figures, PL, Card, Table, Badge, StatusBadge, RowActions, Loading, ErrorBox, SearchBox, Select } from '../components/ui.jsx';
 import { ColumnChart, HBars, Legend } from '../components/Charts.jsx';
 import { TripList } from '../components/TripBits.jsx';
 import { ExpenseTable, IncomeTable, useLookups } from '../components/EntryTables.jsx';
@@ -125,13 +125,13 @@ export function VehicleDetailPage() {
         </div>
       </Card>
       <PeriodBar />
-      <div className="tiles">
+      <Figures>
         <Tile label="Income" value={money(pl.income)} icon="income" tone="blue" sub={`${plural(pl.incomeCount, 'entry', 'entries')} · ${plural(pl.tripCount || 0, 'trip', 'trips')}`} />
         <Tile label="Expenses" value={money(pl.expense)} icon="expense" tone="red" sub={`${plural(pl.expenseCount, 'entry', 'entries')} · ${plural(pl.tripCount || 0, 'trip', 'trips')}`} />
         <Tile label={pl.profit >= 0 ? 'Profit' : 'Loss'} value={<PL value={pl.profit} />} icon={pl.profit >= 0 ? 'profit' : 'loss'} tone={pl.profit >= 0 ? 'green' : 'red'} />
         {share > 0 && <Tile label={`Your share (${100 - share}%)`} value={<PL value={pl.ownerAmt} />} icon="wallet" />}
         {share > 0 && <Tile label={`${pl.partnerName} (${share}%)`} value={<PL value={pl.partnerAmt} />} icon="partner" tone="blue" sub={pl.partnerPaid ? `Paid ${money(pl.partnerPaid)} of expenses` : ''} />}
-      </div>
+      </Figures>
       <div className="grid2">
         <Card title="Monthly income vs expenses" right={<Legend items={[{ name: 'Income', color: 'income' }, { name: 'Expenses', color: 'expense' }]} />}>
           <ColumnChart months={monthly.map((x) => x.month)} label="Monthly income and expenses"

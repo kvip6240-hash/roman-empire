@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useApp, useApi } from '../context/AppContext.jsx';
 import { useForms } from '../forms.js';
-import { PageHead, Button, Tile, PL, Card, Table, Badge, Loading, ErrorBox } from '../components/ui.jsx';
+import { PageHead, Button, Tile, Figures, PL, Card, Table, Badge, Loading, ErrorBox } from '../components/ui.jsx';
 import { ColumnChart, HBars, Legend } from '../components/Charts.jsx';
 import Icon from '../components/Icon.jsx';
 import { money, fmtDate, today, plural } from '../lib/format.js';
@@ -67,14 +67,14 @@ export default function Dashboard() {
   return (
     <>
       {head}
-      <div className="tiles">
+      <Figures>
         <Tile label="Income this month" value={money(t.income)} icon="income" tone="blue" sub={delta(t.income, lt.income)} />
         <Tile label="Expenses this month" value={money(t.expense)} icon="expense" tone="red" sub={delta(t.expense, lt.expense)} />
         <Tile label={t.profit >= 0 ? 'Profit this month' : 'Loss this month'} value={<PL value={t.profit} />} icon={t.profit >= 0 ? 'profit' : 'loss'} tone={t.profit >= 0 ? 'green' : 'red'} sub={`Your share ${money(t.ownerAmt)}`} />
         <Tile label="Unpaid trips" value={money(data.unpaid)} icon="alert" tone="amber" sub={unpaidAlert ? plural(unpaidAlert.count, 'trip', 'trips') + ' waiting' : 'All trips paid'} />
         <Tile label="Commission due" value={money(data.commissionDue)} icon="partner" tone="red" sub="Owed to Care Of" />
         <Tile label="Fleet" value={`${counts.activeVehicles} / ${counts.vehicles} active`} icon="bike" sub={`${counts.drivers} drivers · ${counts.partners} partners`} />
-      </div>
+      </Figures>
       <div className="grid2">
         <Card title="Last 6 months" right={<Legend items={[{ name: 'Income', color: 'income' }, { name: 'Expenses', color: 'expense' }]} />}>
           <ColumnChart months={data.monthly.map((x) => x.month)} label="Income and expenses, last 6 months"

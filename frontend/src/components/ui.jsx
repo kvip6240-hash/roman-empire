@@ -22,26 +22,38 @@ export function Button({ icon, children, primary, danger, small, ...rest }) {
   );
 }
 
+/**
+ * One plain figure: label, value, optional sub line. No icon tile – `icon` is accepted but ignored.
+ * `tone` colours the value only when it carries meaning: 'neg' (red), 'pos' (green), 'warn' (amber).
+ * Older decorative tones ('blue', 'red', 'green', 'amber') are ignored so the row stays calm.
+ */
 export function Tile({ label, value, icon, tone = '', sub }) {
+  const t = ['neg', 'pos', 'warn'].includes(tone) ? ` t-${tone}` : '';
   return (
-    <div className="tile">
-      <div className={`ic ${tone}`}><Icon name={icon} size={22} /></div>
-      <div><label>{label}</label><b>{value}</b>{sub && <small>{sub}</small>}</div>
+    <div className={`figure${t}`}>
+      <label>{label}</label>
+      <b>{value}</b>
+      {sub && <small>{sub}</small>}
     </div>
   );
 }
 
+/** A single row of figures separated by hairlines (wraps to 2 columns on phones). */
+export const Figures = ({ children }) => <div className="figures">{children}</div>;
+
+/** Dot + text. Tones: gray, green, amber, red, blue ('brand' renders as gray). */
 export const Badge = ({ tone = 'gray', children }) => <span className={`badge b-${tone}`}>{children}</span>;
 export const StatusBadge = ({ status }) => <Badge tone={status === 'Active' ? 'green' : status === 'In Repair' ? 'amber' : 'gray'}>{status}</Badge>;
 export const Money = ({ value }) => <>{money(value)}</>;
 export const PL = ({ value }) => <span className={plClass(value)}>{money(value)}</span>;
 
+/** A flat section: title row over a hairline, then content. No box, no shadow. */
 export function Card({ title, right, children, flush, className = '' }) {
   return (
-    <div className={`card ${className}`}>
+    <section className={`card ${className}`}>
       {(title || right) && <div className="card-head">{typeof title === 'string' ? <h3>{title}</h3> : title}{right}</div>}
       {flush ? children : <div className="card-body">{children}</div>}
-    </div>
+    </section>
   );
 }
 
@@ -96,9 +108,10 @@ export function LicenceBadge({ expiry }) {
   return <>{fmtDate(expiry)}</>;
 }
 
+/** Initials in a neutral circle (`blue` is accepted for older callers but no longer changes the colour). */
 export function Avatar({ name, blue }) {
   const ini = String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
-  return <span className="avatar" style={blue ? { background: 'var(--income)' } : undefined}>{ini}</span>;
+  return <span className="avatar" aria-hidden="true">{ini}</span>;
 }
 
 export function SearchBox({ value, onChange, placeholder }) {

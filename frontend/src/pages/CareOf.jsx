@@ -6,7 +6,7 @@ import { del } from '../lib/api.js';
 import { money, fmtDate } from '../lib/format.js';
 import { periodText } from '../lib/period.js';
 import PeriodBar from '../components/PeriodBar.jsx';
-import { PageHead, Button, Tile, PL, Card, Table, Badge, RowActions, Loading, ErrorBox, Avatar } from '../components/ui.jsx';
+import { PageHead, Button, Tile, Figures, PL, Card, Table, Badge, RowActions, Loading, ErrorBox, Avatar } from '../components/ui.jsx';
 import { dayName } from '../lib/trips.js';
 import { PaidBadge, useTripActions } from '../components/TripBits.jsx';
 
@@ -79,16 +79,16 @@ export function CareOfDetailPage() {
         <Button icon="trash" danger onClick={() => confirmDelete(confirm, x, () => nav('/careof'))}>Delete</Button>
       </PageHead>
       </div>
-      <div className="tiles">
+      <Figures>
         <Tile label="Balance due (all time)" value={<PL value={allTime.balance} />} icon="wallet" tone={allTime.balance > 0 ? 'red' : 'green'} sub={`Earned ${money(allTime.commission)} − paid ${money(allTime.paid)}`} />
-      </div>
+      </Figures>
       <PeriodBar />
-      <div className="tiles">
+      <Figures>
         <Tile label="Trips" value={pl.trips} icon="car" />
         <Tile label="Trip amount" value={money(pl.amount)} icon="income" tone="blue" />
         <Tile label="Commission earned" value={money(pl.commission)} icon="profit" tone="green" />
         <Tile label="Paid to them" value={money(pl.paid)} icon="pay" />
-      </div>
+      </Figures>
       <Card title="Trips" right={<span className="muted small">{periodText(range)}</span>} flush>
         <Table rows={trips} empty="No trips in this period." footer={trips.length ? ['Total', '', '', '', '', money(pl.amount), money(pl.commission), ''] : null} columns={[
           { label: 'Trip No', cell: (t) => <b className="nowrap">{t.tripNo}</b> },

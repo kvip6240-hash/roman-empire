@@ -6,7 +6,7 @@ import { del } from '../lib/api.js';
 import { money, fmtDate, plural, today, toCsv, downloadFile } from '../lib/format.js';
 import { periodText } from '../lib/period.js';
 import PeriodBar from '../components/PeriodBar.jsx';
-import { PageHead, Button, Tile, PL, Card, Table, StatusBadge, RowActions, Loading, ErrorBox, SearchBox, Avatar, LicenceBadge } from '../components/ui.jsx';
+import { PageHead, Button, Tile, Figures, PL, Card, Table, StatusBadge, RowActions, Loading, ErrorBox, SearchBox, Avatar, LicenceBadge } from '../components/ui.jsx';
 import { IncomeTable, useLookups } from '../components/EntryTables.jsx';
 import { monthRange, sum, net, dayName, round2 } from '../lib/trips.js';
 import { PaidBadge, useTripActions } from '../components/TripBits.jsx';
@@ -78,13 +78,13 @@ function TripSheet({ driver }) {
   return (
     <>
       <div className="print-head"><h2>{settings?.company} – {driver.name}</h2><p>Trip sheet {mk} · printed {fmtDate(today())}</p></div>
-      <div className="tiles">
+      <Figures>
         <Tile label="Total trips" value={list.length} icon="car" sub={mk} />
         <Tile label="Total amount" value={money(amount)} icon="income" tone="blue" />
         <Tile label="Total expense" value={money(expense)} icon="expense" tone="red" />
         <Tile label="Net" value={<PL value={round2(amount - expense)} />} icon="profit" tone="green" />
         <Tile label="Unpaid" value={money(unpaid)} icon="alert" tone="amber" />
-      </div>
+      </Figures>
       <ErrorBox error={error} />
       <Card flush title={<div className="toolbar"><input type="month" aria-label="Month" value={month} onChange={(e) => setMonth(e.target.value)} /></div>}
         right={<span className="no-print"><Button icon="download" onClick={exportCsv} disabled={!list.length}>CSV</Button> <Button icon="printer" onClick={() => window.print()} disabled={!list.length}>Print</Button></span>}>
@@ -147,11 +147,11 @@ export function DriverDetailPage() {
       <div className="no-print">
       <h3 className="section-title">Income brought in</h3>
       <PeriodBar />
-      <div className="tiles">
+      <Figures>
         <Tile label="Total brought in" value={money(stats.income + (stats.tripAmount || 0))} icon="income" tone="blue" sub={`Income ${money(stats.income)} + trips ${money(stats.tripAmount || 0)}`} />
         <Tile label="Jobs / entries" value={stats.count} icon="report" />
         <Tile label="Average per entry" value={money(stats.average)} icon="profit" tone="green" />
-      </div>
+      </Figures>
       <Card title="Income entries" flush>
         {incs.data ? <IncomeTable list={incs.data} showVehicle lookups={lookups} /> : <Loading />}
       </Card>

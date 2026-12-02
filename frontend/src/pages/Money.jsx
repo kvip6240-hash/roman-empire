@@ -6,7 +6,7 @@ import { useForms } from '../forms.js';
 import { money, plural } from '../lib/format.js';
 import { periodText } from '../lib/period.js';
 import PeriodBar from '../components/PeriodBar.jsx';
-import { PageHead, Button, Tile, PL, Card, Table, Badge, Loading, ErrorBox, SearchBox, Select } from '../components/ui.jsx';
+import { PageHead, Button, Tile, Figures, PL, Card, Table, Badge, Loading, ErrorBox, SearchBox, Select } from '../components/ui.jsx';
 import { ColumnChart, HBars, Legend } from '../components/Charts.jsx';
 import { ExpenseTable, IncomeTable, useLookups } from '../components/EntryTables.jsx';
 
@@ -40,12 +40,12 @@ export function ExpensesPage() {
       </PageHead>
       <PeriodBar />
       <ErrorBox error={error} />
-      <div className="tiles">
+      <Figures>
         <Tile label="Total expenses" value={money(sumAmt(list))} icon="expense" tone="red" sub={plural(list.length, 'entry', 'entries')} />
         <Tile label="Biggest category" value={topCat ? topCat[0] : '—'} icon="report" tone="amber" sub={topCat ? money(topCat[1]) : ''} />
         <Tile label="Costliest vehicle" value={topV ? lookups.vehicle(topV[0])?.name || '—' : '—'} icon="car" sub={topV ? money(topV[1]) : ''} />
         <Tile label="Paid by partners" value={money(sumAmt(list.filter((x) => x.paidBy === 'Partner')))} icon="partner" tone="blue" />
-      </div>
+      </Figures>
       <Card flush title={
         <div className="toolbar">
           <SearchBox value={q} onChange={setQ} placeholder="Search notes…" />
@@ -80,11 +80,11 @@ export function IncomePage() {
       </PageHead>
       <PeriodBar />
       <ErrorBox error={error} />
-      <div className="tiles">
+      <Figures>
         <Tile label="Total income" value={money(total)} icon="income" tone="blue" sub={plural(list.length, 'entry', 'entries')} />
         <Tile label="Average per entry" value={money(list.length ? total / list.length : 0)} icon="profit" tone="green" />
         <Tile label="Top earning vehicle" value={topV ? lookups.vehicle(topV[0])?.name || '—' : '—'} icon="bike" sub={topV ? money(topV[1]) : ''} />
-      </div>
+      </Figures>
       <Card flush title={
         <div className="toolbar">
           <SearchBox value={q} onChange={setQ} placeholder="Search notes…" />
@@ -116,13 +116,13 @@ export function ProfitPage() {
     <>
       {head}
       <PeriodBar />
-      <div className="tiles">
+      <Figures>
         <Tile label="Income" value={money(data.income)} icon="income" tone="blue" />
         <Tile label="Expenses" value={money(data.expense)} icon="expense" tone="red" />
         <Tile label={data.profit >= 0 ? 'Net profit' : 'Net loss'} value={<PL value={data.profit} />} icon={data.profit >= 0 ? 'profit' : 'loss'} tone={data.profit >= 0 ? 'green' : 'red'} sub={data.income ? `Margin ${Math.round((data.profit / data.income) * 100)}%` : ''} />
         <Tile label="Your share" value={<PL value={data.ownerAmt} />} icon="wallet" sub="After partner splits" />
         <Tile label="Partners’ share" value={<PL value={data.partnerAmt} />} icon="partner" tone="blue" />
-      </div>
+      </Figures>
       <div className="grid2">
         <Card title="Monthly profit / loss" right={<Legend items={[{ name: 'Profit', color: 'income' }, { name: 'Loss', color: 'expense' }]} />}>
           <ColumnChart months={data.monthly.map((x) => x.month)} label="Monthly profit and loss"

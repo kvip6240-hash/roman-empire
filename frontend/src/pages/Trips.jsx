@@ -6,7 +6,7 @@ import { useForms } from '../forms.js';
 import { money, fmtDate, today, toCsv, downloadFile, plural } from '../lib/format.js';
 import { dayName, monthRange, sum, net } from '../lib/trips.js';
 import { PaidBadge, useTripActions } from '../components/TripBits.jsx';
-import { PageHead, Button, Tile, PL, Card, Table, Badge, RowActions, Loading, ErrorBox, SearchBox, Select } from '../components/ui.jsx';
+import { PageHead, Button, Tile, Figures, PL, Card, Table, Badge, RowActions, Loading, ErrorBox, SearchBox, Select } from '../components/ui.jsx';
 
 export default function TripsPage() {
   const { meta } = useApp();
@@ -71,12 +71,12 @@ export default function TripsPage() {
         <Button icon="download" onClick={exportCsv} disabled={!list.length}>Export CSV</Button>
         <Button icon="plus" primary onClick={() => forms.trip()}>Add trip</Button>
       </PageHead>
-      <div className="tiles">
+      <Figures>
         <Tile label="Trips" value={list.length} icon="car" sub={mk} />
         <Tile label="Billed" value={money(sum(list, 'amount'))} icon="income" tone="blue" sub={`Expenses ${money(sum(list, 'expense'))}`} />
         <Tile label="Pending" value={money(sum(pending, 'amount'))} icon="alert" tone="amber" sub={plural(pending.length, 'trip', 'trips')} />
         <Tile label="Commission" value={money(sum(list, 'commission'))} icon="partner" tone="red" sub="Earned by Care Of this month" />
-      </div>
+      </Figures>
       <ErrorBox error={error} />
       <Card flush title={
         <div className="toolbar">
