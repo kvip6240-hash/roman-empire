@@ -20,7 +20,7 @@ function ModalFrame({ onClose, children }) {
  *         values, submitLabel, onSave: async (values) => void, onChange?: (name, values, touched) => patch, success,
  *         touched?: [field names already "owned" by the user] }
  * Field extras: hidden(values) / disabled(values). `touched` is the set of fields the user has typed in
- * (emptying a field un-touches it), so onChange can recalculate only fields the user has not edited.
+ * (any keystroke touches it, emptying included; field.reset links un-touch it), so onChange can recalculate only fields the user has not edited.
  */
 function FormModal({ spec, onClose }) {
   const { notify, refresh } = useApp();
@@ -36,12 +36,19 @@ function FormModal({ spec, onClose }) {
   useEffect(() => { firstRef.current?.focus(); }, []);
 
   const set = (name, val) => {
-    if (val === '') touchedRef.current.delete(name); else touchedRef.current.add(name);
+    touchedRef.current.add(name);
     setValues((old) => {
       let next = { ...old, [name]: val };
       if (spec.onChange) next = { ...next, ...(spec.onChange(name, next, touchedRef.current) || {}) };
       return next;
     });
+    setErrors((e) => ({ ...e, [name]: undefined }));
+  };
+
+  // "reset" link on a field: un-touch it and let onChange recalculate it (4th arg 'reset')
+  const reset = (name) => {
+    touchedRef.current.delete(name);
+    setValues((old) => ({ ...old, ...(spec.onChange ? spec.onChange(name, old, touchedRef.current, 'reset') || {} : {}) }));
     setErrors((e) => ({ ...e, [name]: undefined }));
   };
 
@@ -105,7 +112,7 @@ function FormModal({ spec, onClose }) {
                 <label key={f.name} className={`field${f.full || f.type === 'textarea' ? ' full' : ''}${errors[f.name] ? ' err' : ''}`}>
                   <span>{f.label}{f.required && <em> *</em>}</span>
                   {input}
-                  {errors[f.name] ? <small className="neg">{errors[f.name]}</small> : f.help && <small>{f.help}</small>}
+                  {errors[f.name] ? <small className="neg">{errors[f.name]}</small> : (f.help || f.reset) && <small>{f.help}{f.reset && <>{f.help ? ' ' : ''}<button type="button" className="link-btn" onClick={() => reset(f.name)}>{f.reset}</button></>}</small>}
                 </label>
               );
             })}

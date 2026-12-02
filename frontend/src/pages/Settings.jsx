@@ -88,7 +88,7 @@ export default function SettingsPage() {
           <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={restore} />
           <Button icon="trash" danger onClick={() => confirm({
             title: 'Delete all data', yesLabel: 'Delete everything', success: 'All data deleted',
-            message: <>Delete <b>all</b> vehicles, drivers, partners, income, expenses and payments? Your login and settings stay. <b>This cannot be undone</b> – download a backup first.</>,
+            message: <>Delete <b>all</b> vehicles, drivers, partners, income, expenses, trips, Care Of and Care Of payments? Your login and settings stay. <b>This cannot be undone</b> – download a backup first.</>,
             onYes: async () => { await del('/data', { confirm: 'DELETE' }); refresh(); },
           })}>Delete all data</Button>
         </div>

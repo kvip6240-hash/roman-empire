@@ -181,6 +181,12 @@ test('backup includes trips and restore round-trips; old backups still restore',
   const r = await api.post('/api/data/restore', b);
   assert.equal(r.status, 200);
   assert.equal((await api.get('/api/trips')).body.length, 2);
+  assert.equal(b.settings.rates.fullDay, 900);
+  await api.put('/api/settings', { rates: { fullDay: 1, extraHour: 2 } });
+  assert.equal((await api.post('/api/data/restore', b)).status, 200);
+  const rs = (await api.get('/api/settings')).body.rates;
+  assert.equal(rs.fullDay, 900);
+  assert.equal(rs.extraHour, 80);
   const old = { ...b };
   delete old.trips; delete old.careofs; delete old.careofPayouts;
   assert.equal((await api.post('/api/data/restore', old)).status, 200);
@@ -231,4 +237,14 @@ test('month edges: trips on the 31st and the 1st fall in the right month; driver
   const cy = rep.rows.find((r) => r[0] === 'Cy');
   assert.deepEqual([cy[5], cy[6], cy[8], cy[9], cy[10]], [1, 100, 1, 300, 400]);
   assert.equal(rep.total[10], rep.rows.reduce((a, r) => a + r[10], 0));
+});
+
+test('concurrent trip creates both succeed with distinct numbers', async () => {
+  const d = (await api.post('/api/drivers', { name: 'Race', phone: '9' })).body;
+  const v = (await api.post('/api/vehicles', { name: 'RaceCar', plate: 'R1', type: 'Van' })).body;
+  const mk = () => api.post('/api/trips', { date: '2026-05-01', driverId: d.id, vehicleId: v.id, tripType: 'Transfer' });
+  const [a, b] = await Promise.all([mk(), mk()]);
+  assert.equal(a.status, 201, JSON.stringify(a.body));
+  assert.equal(b.status, 201, JSON.stringify(b.body));
+  assert.notEqual(a.body.tripNo, b.body.tripNo);
 });

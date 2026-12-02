@@ -96,6 +96,10 @@ data.post('/restore', async (req, res) => {
   if (b.settings) {
     const s = await getSettings();
     for (const k of ['company', 'tagline', 'currency']) if (b.settings[k] !== undefined) s[k] = b.settings[k];
+    for (const k of RATE_KEYS) {
+      const n = b.settings.rates?.[k];
+      if (typeof n === 'number' && Number.isFinite(n) && n >= 0) s.set(`rates.${k}`, n);
+    }
     await s.save();
   }
   res.json({ ok: true, counts: Object.fromEntries(Object.keys(COLLECTIONS).map((k) => [k, docs[k].length])) });

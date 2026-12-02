@@ -75,7 +75,15 @@ export function crudRouter({ model, fields, refs = {}, numbers = [], sort = { cr
   router.post('/', async (req, res) => {
     const out = await clean(req.body);
     if (prepare) await prepare(out, req, null);
-    const doc = await model.create(out);
+    let doc;
+    try {
+      doc = await model.create(out);
+    } catch (err) {
+      // two creates raced for the same auto number: take the next one and retry once
+      if (err?.code !== 11000 || !err.keyPattern?.tripNo || !prepare) throw err;
+      await prepare(out, req, null);
+      doc = await model.create(out);
+    }
     res.status(201).json(doc.toJSON());
   });
 

@@ -9,6 +9,7 @@ import PeriodBar from '../components/PeriodBar.jsx';
 import Icon, { vehicleIconName } from '../components/Icon.jsx';
 import { PageHead, Button, Tile, PL, Card, Table, Badge, StatusBadge, RowActions, Loading, ErrorBox, SearchBox, Select } from '../components/ui.jsx';
 import { ColumnChart, HBars, Legend } from '../components/Charts.jsx';
+import { TripList } from '../components/TripBits.jsx';
 import { ExpenseTable, IncomeTable, useLookups } from '../components/EntryTables.jsx';
 
 export function confirmDeleteVehicle(confirm, v, after) {
@@ -87,6 +88,7 @@ export function VehicleDetailPage() {
   const summary = useApi(`/vehicles/${id}/summary`, rangeQuery);
   const exps = useApi('/expenses', { vehicleId: id, from: range.from, to: range.to });
   const incs = useApi('/income', { vehicleId: id, from: range.from, to: range.to });
+  const trips = useApi('/trips', { vehicleId: id, from: range.from, to: range.to });
   const lookups = useLookups();
 
   if (vehicle.error) {
@@ -124,8 +126,8 @@ export function VehicleDetailPage() {
       </Card>
       <PeriodBar />
       <div className="tiles">
-        <Tile label="Income" value={money(pl.income)} icon="income" tone="blue" sub={plural(pl.incomeCount, 'entry', 'entries')} />
-        <Tile label="Expenses" value={money(pl.expense)} icon="expense" tone="red" sub={plural(pl.expenseCount, 'entry', 'entries')} />
+        <Tile label="Income" value={money(pl.income)} icon="income" tone="blue" sub={`${plural(pl.incomeCount, 'entry', 'entries')} · ${plural(pl.tripCount || 0, 'trip', 'trips')}`} />
+        <Tile label="Expenses" value={money(pl.expense)} icon="expense" tone="red" sub={`${plural(pl.expenseCount, 'entry', 'entries')} · ${plural(pl.tripCount || 0, 'trip', 'trips')}`} />
         <Tile label={pl.profit >= 0 ? 'Profit' : 'Loss'} value={<PL value={pl.profit} />} icon={pl.profit >= 0 ? 'profit' : 'loss'} tone={pl.profit >= 0 ? 'green' : 'red'} />
         {share > 0 && <Tile label={`Your share (${100 - share}%)`} value={<PL value={pl.ownerAmt} />} icon="wallet" />}
         {share > 0 && <Tile label={`${pl.partnerName} (${share}%)`} value={<PL value={pl.partnerAmt} />} icon="partner" tone="blue" sub={pl.partnerPaid ? `Paid ${money(pl.partnerPaid)} of expenses` : ''} />}
@@ -144,9 +146,12 @@ export function VehicleDetailPage() {
           <div className="tabs" style={{ marginBottom: 0 }}>
             <button type="button" className={tab === 'expenses' ? 'on' : ''} onClick={() => setTab('expenses')}>Expenses ({exps.data?.length ?? '…'})</button>
             <button type="button" className={tab === 'income' ? 'on' : ''} onClick={() => setTab('income')}>Income ({incs.data?.length ?? '…'})</button>
+            <button type="button" className={tab === 'trips' ? 'on' : ''} onClick={() => setTab('trips')}>Trips ({trips.data?.length ?? '…'})</button>
           </div>
         </div>
-        {tab === 'expenses'
+        {tab === 'trips'
+          ? (trips.data ? <TripList list={trips.data} /> : <Loading />)
+          : tab === 'expenses'
           ? (exps.data ? <ExpenseTable list={exps.data} lookups={lookups} /> : <Loading />)
           : (incs.data ? <IncomeTable list={incs.data} lookups={lookups} /> : <Loading />)}
       </Card>

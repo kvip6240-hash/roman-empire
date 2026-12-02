@@ -71,12 +71,14 @@ export function CareOfDetailPage() {
   return (
     <>
       <div className="print-head"><h2>{settings?.company} – C-O Statement</h2><p>{x.name} · {periodText(range)}</p></div>
+      <div className="no-print">
       <PageHead title={x.name} back={['/careof', 'All Care Of']} sub={[x.phone, terms(x)].filter(Boolean).join(' · ')}>
         <Button icon="printer" onClick={() => window.print()}>Print statement</Button>
         <Button icon="pay" primary onClick={() => forms.careOfPayout(null, x.id)}>Pay</Button>
         <Button icon="edit" onClick={() => forms.careOf(x)}>Edit</Button>
         <Button icon="trash" danger onClick={() => confirmDelete(confirm, x, () => nav('/careof'))}>Delete</Button>
       </PageHead>
+      </div>
       <div className="tiles">
         <Tile label="Balance due (all time)" value={<PL value={allTime.balance} />} icon="wallet" tone={allTime.balance > 0 ? 'red' : 'green'} sub={`Earned ${money(allTime.commission)} − paid ${money(allTime.paid)}`} />
       </div>
@@ -108,17 +110,17 @@ export function CareOfDetailPage() {
             { label: 'Amount', cls: 'r', cell: (y) => <b>{money(y.amount)}</b> },
             {
               label: '', cls: 'r', cell: (y) => (
-                <RowActions onEdit={() => forms.careOfPayout(y)} onDelete={() => confirm({
+                <span className="no-print"><RowActions onEdit={() => forms.careOfPayout(y)} onDelete={() => confirm({
                   title: 'Delete payment', success: 'Payment deleted',
                   message: <>Delete the payment of <b>{money(y.amount)}</b> on {fmtDate(y.date)}?</>,
                   onYes: () => del(`/careof-payouts/${y.id}`),
-                })} />
+                })} /></span>
               ),
             },
           ]} />
         )}
       </Card>
-      <Card>
+      <Card className="no-print">
         <div className="small muted" style={{ lineHeight: 1.7 }}><b>How the balance works:</b> commission earned on all their trips (all time) minus money you have already paid them. Positive means you owe them.</div>
         {x.notes && <div className="small" style={{ marginTop: 8 }}>{x.notes}</div>}
       </Card>

@@ -8,5 +8,6 @@ export const monthRange = (mk) => {
   const last = new Date(y, m, 0).getDate();
   return { from: `${mk}-01`, to: `${mk}-${String(last).padStart(2, '0')}` };
 };
-export const sum = (list, k) => list.reduce((a, x) => a + (Number(x[k]) || 0), 0);
-export const net = (x) => (Number(x.amount) || 0) - (Number(x.expense) || 0);
+export const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+export const sum = (list, k) => round2(list.reduce((a, x) => a + (Number(x[k]) || 0), 0));
+export const net = (x) => round2((Number(x.amount) || 0) - (Number(x.expense) || 0));

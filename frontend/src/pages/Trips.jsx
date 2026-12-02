@@ -75,7 +75,7 @@ export default function TripsPage() {
         <Tile label="Trips" value={list.length} icon="car" sub={mk} />
         <Tile label="Billed" value={money(sum(list, 'amount'))} icon="income" tone="blue" sub={`Expenses ${money(sum(list, 'expense'))}`} />
         <Tile label="Pending" value={money(sum(pending, 'amount'))} icon="alert" tone="amber" sub={plural(pending.length, 'trip', 'trips')} />
-        <Tile label="Commission" value={money(sum(list, 'commission'))} icon="partner" tone="red" sub="Owed to Care Of" />
+        <Tile label="Commission" value={money(sum(list, 'commission'))} icon="partner" tone="red" sub="Earned by Care Of this month" />
       </div>
       <ErrorBox error={error} />
       <Card flush title={

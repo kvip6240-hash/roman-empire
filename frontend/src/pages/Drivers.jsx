@@ -8,7 +8,7 @@ import { periodText } from '../lib/period.js';
 import PeriodBar from '../components/PeriodBar.jsx';
 import { PageHead, Button, Tile, PL, Card, Table, StatusBadge, RowActions, Loading, ErrorBox, SearchBox, Avatar, LicenceBadge } from '../components/ui.jsx';
 import { IncomeTable, useLookups } from '../components/EntryTables.jsx';
-import { monthRange, sum, net, dayName } from '../lib/trips.js';
+import { monthRange, sum, net, dayName, round2 } from '../lib/trips.js';
 import { PaidBadge, useTripActions } from '../components/TripBits.jsx';
 
 function confirmDelete(confirm, d, after) {
@@ -38,14 +38,14 @@ export function DriversPage() {
       </PageHead>
       <PeriodBar />
       <ErrorBox error={error} />
-      <Card flush title={<div className="toolbar"><SearchBox value={q} onChange={setQ} placeholder="Search name, phone, licence…" /></div>} right={<span className="muted small">Income column: {periodText(range)}</span>}>
+      <Card flush title={<div className="toolbar"><SearchBox value={q} onChange={setQ} placeholder="Search name, phone, licence…" /></div>} right={<span className="muted small">Total brought in column: {periodText(range)}</span>}>
         {!data ? <Loading /> : (
           <Table rows={rows} empty={data.length ? 'No drivers match your search.' : <>No drivers yet. Click <b>Add driver</b>.</>} columns={[
             { label: 'Driver', cell: (d) => <div className="cell-with-icon"><Avatar name={d.name} /><div><Link to={`/drivers/${d.id}`}>{d.name}</Link><span className="sub">{d.phone}</span></div></div> },
             { label: 'Licence', cell: (d) => <>{d.licenseNo || '—'}<span className="sub"><LicenceBadge expiry={d.licenseExpiry} /></span></> },
             { label: 'Vehicle', cell: (d) => <VehicleLinks list={d.vehicles} /> },
             { label: 'Status', cell: (d) => <StatusBadge status={d.status} /> },
-            { label: 'Income brought in', cls: 'r', cell: (d) => money(d.stats.income) },
+            { label: 'Total brought in', cls: 'r', cell: (d) => <>{money(d.stats.income + (d.stats.tripAmount || 0))}{d.stats.trips ? <span className="sub">{plural(d.stats.trips, 'trip', 'trips')}</span> : null}</> },
             { label: '', cls: 'r', cell: (d) => <RowActions view={`/drivers/${d.id}`} onEdit={() => forms.driver(d)} onDelete={() => confirmDelete(confirm, d)} /> },
           ]} />
         )}
@@ -71,7 +71,7 @@ function TripSheet({ driver }) {
   const exportCsv = () => {
     const head = ['Trip No', 'Date', 'Day', 'Guest', 'Vehicle', 'Pickup', 'Drop off', 'Type', 'Amount', 'Expense', 'Net', 'Status'];
     const rows = list.map((x) => [x.tripNo, x.date, dayName(x.date), x.guestName, vMap.get(x.vehicleId)?.name || '', x.pickup, x.dropoff, x.tripType, x.amount, x.expense, net(x), x.paymentStatus]);
-    rows.push(['Total', '', '', '', '', '', '', '', amount, expense, amount - expense, '']);
+    rows.push(['Total', '', '', '', '', '', '', '', amount, expense, round2(amount - expense), '']);
     downloadFile(`${driver.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-trips-${mk}.csv`, toCsv([[`${settings?.company || ''} – ${driver.name} trip sheet ${mk}`], head, ...rows]), 'text/csv');
   };
 
@@ -82,14 +82,14 @@ function TripSheet({ driver }) {
         <Tile label="Total trips" value={list.length} icon="car" sub={mk} />
         <Tile label="Total amount" value={money(amount)} icon="income" tone="blue" />
         <Tile label="Total expense" value={money(expense)} icon="expense" tone="red" />
-        <Tile label="Net" value={<PL value={amount - expense} />} icon="profit" tone="green" />
+        <Tile label="Net" value={<PL value={round2(amount - expense)} />} icon="profit" tone="green" />
         <Tile label="Unpaid" value={money(unpaid)} icon="alert" tone="amber" />
       </div>
       <ErrorBox error={error} />
       <Card flush title={<div className="toolbar"><input type="month" aria-label="Month" value={month} onChange={(e) => setMonth(e.target.value)} /></div>}
         right={<span className="no-print"><Button icon="download" onClick={exportCsv} disabled={!list.length}>CSV</Button> <Button icon="printer" onClick={() => window.print()} disabled={!list.length}>Print</Button></span>}>
         {data ? (
-          <Table rows={list} empty="No trips for this driver in this month." footer={list.length ? ['Total (' + list.length + ')', '', '', '', '', '', '', money(amount), money(expense), <PL value={amount - expense} />, '', ''] : null} columns={[
+          <Table rows={list} empty="No trips for this driver in this month." footer={list.length ? ['Total (' + list.length + ')', '', '', '', '', '', '', money(amount), money(expense), <PL value={round2(amount - expense)} />, '', ''] : null} columns={[
             { label: 'Trip No', cell: (x) => <b className="nowrap">{x.tripNo}</b> },
             { label: 'Date', cell: (x) => <span className="nowrap">{fmtDate(x.date)}</span> },
             { label: 'Day', cell: (x) => dayName(x.date) },
@@ -101,7 +101,7 @@ function TripSheet({ driver }) {
             { label: 'Expense', cls: 'r', cell: (x) => (x.expense ? money(x.expense) : '') },
             { label: 'Net', cls: 'r', cell: (x) => <PL value={net(x)} /> },
             { label: 'Status', cell: (x) => <PaidBadge trip={x} onToggle={toggle} /> },
-            { label: '', cls: 'r', cell: (x) => <RowActions onEdit={() => forms.trip(x)} onDelete={() => remove(x)} /> },
+            { label: '', cls: 'r', cell: (x) => <span className="no-print"><RowActions onEdit={() => forms.trip(x)} onDelete={() => remove(x)} /></span> },
           ]} />
         ) : <Loading />}
       </Card>
@@ -130,6 +130,7 @@ export function DriverDetailPage() {
         <Button icon="edit" onClick={() => forms.driver(d)}>Edit</Button>
         <Button icon="trash" danger onClick={() => confirmDelete(confirm, d, () => nav('/drivers'))}>Delete</Button>
       </PageHead>
+      <div className="no-print">
       <Card>
         <div className="info">
           <div><label>Licence number</label><span>{d.licenseNo || '—'}</span></div>
@@ -140,18 +141,21 @@ export function DriverDetailPage() {
           <div><label>Notes</label><span className="muted" style={{ fontWeight: 500 }}>{d.notes || '—'}</span></div>
         </div>
       </Card>
+      </div>
       <h3 className="section-title">Monthly trip sheet</h3>
       <TripSheet driver={d} />
+      <div className="no-print">
       <h3 className="section-title">Income brought in</h3>
       <PeriodBar />
       <div className="tiles">
-        <Tile label="Income brought in" value={money(stats.income)} icon="income" tone="blue" />
+        <Tile label="Total brought in" value={money(stats.income + (stats.tripAmount || 0))} icon="income" tone="blue" sub={`Income ${money(stats.income)} + trips ${money(stats.tripAmount || 0)}`} />
         <Tile label="Jobs / entries" value={stats.count} icon="report" />
         <Tile label="Average per entry" value={money(stats.average)} icon="profit" tone="green" />
       </div>
       <Card title="Income entries" flush>
         {incs.data ? <IncomeTable list={incs.data} showVehicle lookups={lookups} /> : <Loading />}
       </Card>
+      </div>
     </>
   );
 }
