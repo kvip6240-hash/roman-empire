@@ -450,8 +450,9 @@ input::placeholder, textarea::placeholder { color: var(--faint); }
 
 /* ---------- auth ---------- */
 .auth { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; background: var(--page); }
-.auth-art { background: var(--card); border-right: 1px solid var(--line); color: var(--ink-2); padding: 56px; display: flex; flex-direction: column; justify-content: center; gap: 24px; }
+.auth-art { background: #fdeef0; border-right: 1px solid #f6d6db; color: var(--ink-2); padding: 56px; display: flex; flex-direction: column; justify-content: center; gap: 24px; }
 .auth-art .brand { padding: 0; }
+.auth-art .brand .logo { background: #ffffff; }
 .auth-art .brand.big .logo { width: 48px; height: 48px; border-radius: 14px; }
 .auth-art .brand.big .logo svg { width: 26px; height: 26px; }
 .auth-art .brand.big strong { font-size: 20px; }
