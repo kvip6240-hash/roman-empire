@@ -69,7 +69,7 @@
 **Files:**
 - Modify: `frontend/src/pages/Auth.jsx` and auth styles, page files whose `PageHead` subtitles are pure explanation (remove those; keep data subtitles), detail pages (`Vehicles.jsx`, `Drivers.jsx`, `Partners.jsx`, `CareOf.jsx`, `Money.jsx`, `Reports.jsx`, `Settings.jsx`) only where they use old patterns (icon tiles → `Figures`, boxed info blocks → flat definition lists), `frontend/src/styles.css`
 
-- [ ] **Step 1:** Login/setup: plain centred form on the subtle surface with the logo and company name above; no marketing panel.
+- [ ] **Step 1:** Login/setup (owner request, overrides the older "no marketing panel" idea): two panels — LEFT = only the image `/login-art.png` (already in `frontend/public/`) covering the panel (`object-fit: cover; object-position: center top` or whatever keeps both the tree and the baked-in text visible), every old text/list in that panel removed; RIGHT = the D-style form (logo + company, title, fields, red button). ≤ 768px: hide the image panel so the form shows first.
 - [ ] **Step 2:** Apply `Figures` to every remaining tile row; remove explainer subtitles; make detail-page info blocks flat label/value lists; Reports tabs as underlined text tabs; Settings sections as flat sections with hairlines.
 - [ ] **Step 3:** `npx vite build` → succeeds; `cd backend && npm test` → all pass (sanity, nothing changed there); run `ui-shots.js` for every route at 1440 and 390, open and inspect every screenshot against the Review Focus list; print-preview the driver sheet and a Care Of statement (puppeteer `page.pdf`) and check they print just the sheet.
 - [ ] **Step 4:** Commit `UI refresh: remaining screens and login`.

@@ -25,6 +25,7 @@ The owner feels the app "looks AI-made". The cause is the stock admin-template p
 > - Status: soft filled rounded-8 chips (Pending `#fbf0da`/`#8a5a0c`, Paid `#e3f3e8`/`#1f6b38`, other tones from the tint set).
 > - Tables and lists live in white cards; data-heavy tables (Trips) stay compact and non-wrapping.
 > - Charts: income `#24649e`, expenses `#b91c1c`.
+> - Login/setup page (owner request): keep the two-panel layout; the LEFT panel shows only the owner's image `frontend/public/login-art.png` (794×1512 portrait: green hills and a lone tree, with its own "Stay rooted. Keep growing." text baked in) filling the panel (`object-fit: cover`, centred so the tree and the text stay visible); ALL old text/list in that panel removed. Right panel: the D-style login form. On phones the image panel is hidden (or a short banner) so the form comes first.
 > Earlier sections (Step 1 clean white, Chosen direction C, colour pattern revisions) are history only.
 
 ## Chosen direction (2026-12-02, after research + 3 mockups) — WITHDRAWN
