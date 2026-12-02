@@ -25,7 +25,7 @@ export const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&
  * beforeDelete – async (doc) => void        (clean up related data)
  * extend    – (router) => void              (extra routes, registered before /:id)
  */
-export function crudRouter({ model, fields, refs = {}, numbers = [], sort = { createdAt: -1 }, filter, afterList, afterGet, beforeDelete, extend, normalise }) {
+export function crudRouter({ model, fields, refs = {}, numbers = [], sort = { createdAt: -1 }, filter, afterList, afterGet, beforeDelete, extend, normalise, prepare }) {
   const router = Router();
 
   async function clean(body = {}) {
@@ -73,13 +73,17 @@ export function crudRouter({ model, fields, refs = {}, numbers = [], sort = { cr
   });
 
   router.post('/', async (req, res) => {
-    const doc = await model.create(await clean(req.body));
+    const out = await clean(req.body);
+    if (prepare) await prepare(out, req, null);
+    const doc = await model.create(out);
     res.status(201).json(doc.toJSON());
   });
 
   const update = async (req, res) => {
     const doc = await load(req.params.id);
-    doc.set(await clean(req.body));
+    const out = await clean(req.body);
+    if (prepare) await prepare(out, req, doc);
+    doc.set(out);
     await doc.save();
     res.json(doc.toJSON());
   };

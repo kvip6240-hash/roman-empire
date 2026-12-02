@@ -11,6 +11,7 @@ import { requireAuth } from './middleware/auth.js';
 import { errorHandler, notFoundHandler } from './middleware/errors.js';
 import authRoutes from './routes/auth.js';
 import { vehicles, drivers, partners, income, expenses, payouts } from './routes/resources.js';
+import { trips, careofs, careofPayouts } from './routes/trips.js';
 import { settings, meta, reports, data } from './routes/misc.js';
 
 export function createApp() {
@@ -39,6 +40,9 @@ export function createApp() {
   api.use('/income', income);
   api.use('/expenses', expenses);
   api.use('/payouts', payouts);
+  api.use('/trips', trips);
+  api.use('/careofs', careofs);
+  api.use('/careof-payouts', careofPayouts);
   api.use('/reports', reports);
   api.use('/data', data);
   app.use('/api', api);

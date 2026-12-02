@@ -1,9 +1,9 @@
 /* CRUD APIs: vehicles, drivers, partners, income, expenses, payouts. */
-import { Vehicle, Driver, Partner, Income, Expense, Payout } from '../models/index.js';
+import { Vehicle, Driver, Partner, Income, Expense, Payout, Trip } from '../models/index.js';
 import { crudRouter, queryId, escapeRegex } from '../utils/crud.js';
 import { rangeFromQuery, dateQuery, todayFromQuery } from '../utils/dates.js';
 import * as finance from '../services/finance.js';
-import { badRequest } from '../utils/httpError.js';
+import { badRequest, HttpError } from '../utils/httpError.js';
 
 const textSearch = (q, paths) => {
   const s = String(q || '').trim();
@@ -18,6 +18,11 @@ const pick = (q, name, allowed) => {
   return String(v);
 };
 const clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
+
+async function guardTrips(field, label, doc) {
+  const n = await Trip.countDocuments({ [field]: doc._id });
+  if (n) throw new HttpError(409, `This ${label} has ${n} trip${n === 1 ? '' : 's'} – set it Inactive instead`);
+}
 
 /* ---------------- vehicles ---------------- */
 export const vehicles = crudRouter({
@@ -47,6 +52,7 @@ export const vehicles = crudRouter({
     });
   },
   beforeDelete: async (doc) => {
+    await guardTrips('vehicleId', 'vehicle', doc);
     const [inc, exp] = await Promise.all([Income.deleteMany({ vehicleId: doc._id }), Expense.deleteMany({ vehicleId: doc._id })]);
     return { deletedIncome: inc.deletedCount, deletedExpenses: exp.deletedCount };
   },
@@ -82,6 +88,7 @@ export const drivers = crudRouter({
     });
   },
   beforeDelete: async (doc) => {
+    await guardTrips('driverId', 'driver', doc);
     const r = await Vehicle.updateMany({ driverId: doc._id }, { $set: { driverId: null } });
     return { unassignedVehicles: r.modifiedCount };
   },
