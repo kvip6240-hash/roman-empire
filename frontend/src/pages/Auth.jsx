@@ -8,13 +8,17 @@ function AuthShell({ title, sub, children }) {
     <div className="auth">
       <div className="auth-art">
         <div className="brand big"><div className="logo"><Icon name="bike" size={28} /></div><div><strong>Roman Empire</strong><span>Fleet · Rentals</span></div></div>
-        <h2>Run your vehicles, drivers, partners and profit from one place.</h2>
-        <ul>
-          <li>Vehicles, drivers and partners</li>
-          <li>Expenses tracked for every vehicle</li>
-          <li>Profit / loss split with partners</li>
-          <li>Reports you can print or export</li>
-        </ul>
+        <div className="auth-pitch">
+          <h2>Every trip, driver and dirham — in one place.</h2>
+          <p>Run your vehicles, drivers, partners and profit without the spreadsheet.</p>
+          <ul>
+            <li><span className="tick" aria-hidden="true">✓</span>Trips, drivers and vehicles</li>
+            <li><span className="tick" aria-hidden="true">✓</span>Care Of commission and partner split</li>
+            <li><span className="tick" aria-hidden="true">✓</span>Profit and reports you can print</li>
+          </ul>
+        </div>
+        <div className="auth-foot">© {new Date().getFullYear()} Roman Empire</div>
+        <svg className="auth-mark" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="0.6" strokeLinecap="round"><circle cx="6" cy="16" r="3.5" /><circle cx="18" cy="16" r="3.5" /><path d="M6 16l4-7h4l4 7M10 9l2-3h3" /></svg>
       </div>
       <div className="auth-card-wrap">
         <div className="auth-card">
